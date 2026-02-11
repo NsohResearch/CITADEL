@@ -24,50 +24,7 @@ The stack deploys as a single `docker-compose.yml` with 20+ integrated services 
 
 ## Architecture
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                  LAYER 0: ZERO TRUST GATEWAY                │
-│                  Nginx (mTLS, rate limiting, CSP)           │
-├─────────────────────────────────────────────────────────────┤
-│  LAYER 6: VISUALIZATION    │  LAYER 7: SOAR & MANAGEMENT   │
-│  ┌─────────┐ ┌──────────┐  │  ┌─────────┐ ┌────────────┐  │
-│  │ Grafana │ │  Wazuh   │  │  │ Shuffle │ │  CoPilot   │  │
-│  │         │ │Dashboard │  │  │ (SOAR)  │ │(SOCFortress)│  │
-│  └────┬────┘ └────┬─────┘  │  └────┬────┘ └─────┬──────┘  │
-├───────┼───────────┼────────┼───────┼────────────┼──────────┤
-│  LAYER 3: ANALYSIS & DETECTION                              │
-│  ┌──────────────┐  ┌──────────────┐  ┌────────────────┐    │
-│  │ Wazuh Manager│  │ ElastAlert2  │  │ AI Anomaly     │    │
-│  │ (HIDS/FIM)   │  │ (SIGMA Rules)│  │ Detector (ML)  │    │
-│  │ + Fluent-Bit │  │ + Praeco UI  │  │ Isolation Forest│   │
-│  └──────┬───────┘  └──────┬───────┘  └───────┬────────┘    │
-├─────────┼─────────────────┼──────────────────┼─────────────┤
-│  LAYER 2: LOG INGESTION & PROCESSING                        │
-│  ┌────────────────────────────────────────────────────┐     │
-│  │                    Graylog                          │     │
-│  │  Pipelines • Normalization • Enrichment • Routing  │     │
-│  └────────────────────────┬───────────────────────────┘     │
-├───────────────────────────┼─────────────────────────────────┤
-│  LAYER 5: THREAT INTEL    │  LAYER 1: BACKEND STORAGE       │
-│  ┌──────┐ ┌──────────┐   │  ┌──────────────┐ ┌─────────┐  │
-│  │ MISP │ │GreyNoise │   │  │Wazuh Indexer │ │ MongoDB │  │
-│  │      │ │(Graylog) │   │  │ (OpenSearch) │ │         │  │
-│  └──────┘ └──────────┘   │  └──────────────┘ └─────────┘  │
-├───────────────────────────┼─────────────────────────────────┤
-│  LAYER 4: ENDPOINTS       │  LAYER 10: OT/ICS INGESTION    │
-│  ┌──────────┐ ┌────────┐ │  ┌───────────┐ ┌────────────┐  │
-│  │  Wazuh   │ │Veloci- │ │  │OT/ICS Log │ │ Suricata   │  │
-│  │  Agents  │ │raptor  │ │  │ Collector │ │ (IDS/IPS)  │  │
-│  └──────────┘ └────────┘ │  │Modbus/DNP3│ │            │  │
-│                           │  │OPC-UA     │ │            │  │
-│                           │  └───────────┘ └────────────┘  │
-├───────────────────────────┴─────────────────────────────────┤
-│  LAYER 8: INFRASTRUCTURE MONITORING                         │
-│  ┌──────────┐ ┌──────────┐ ┌─────────────┐                │
-│  │InfluxDB  │ │ Telegraf │ │ Uptime Kuma │                │
-│  └──────────┘ └──────────┘ └─────────────┘                │
-└─────────────────────────────────────────────────────────────┘
-```
+![CITADEL Architecture](docs/CITADEL-Architecture.svg)
 
 ---
 
@@ -195,23 +152,311 @@ Alerts feed back to Graylog via GELF and trigger Wazuh rules 100050–100052.
 
 ## Project Structure
 
+**Critical Infrastructure Threat Analysis, Detection & Enrichment Layer**  
+Nsoh Research Labs · jovita.io · github.com/NsohResearch/CITADEL
+
 ```
 citadel/
-├── .env                          # Global configuration
-├── docker-compose.yml            # 20+ services, 10 layers
-├── scripts/deploy.sh             # 5-phase automated deployment
-├── wazuh/
-│   ├── custom-wazuh-manager/     # Dockerfile + Fluent-Bit
-│   └── config/                   # Indexer, Manager, Dashboard
-├── graylog/                      # Pipelines, CA cert
-├── grafana/                      # Provisioning, dashboards
-├── misp/                         # Threat intel platform
-├── velociraptor/                 # Forensics & IR
-├── praeco/                       # ElastAlert2 + SIGMA rules
-├── monitoring/                   # InfluxDB + Telegraf
-├── ai-anomaly/                   # Isolation Forest engine
-├── ot-ics/                       # Protocol collectors + Suricata
-└── nginx-proxy/                  # Zero Trust gateway
+│
+├── .env                                        # Global configuration
+│                                               #   Passwords, ports, domains, thresholds
+│                                               #   AI_ANOMALY_THRESHOLD, feature flags
+│
+├── .gitignore                                  # Excludes certs, models, caches
+├── LICENSE                                     # GPL-3.0 — Nsoh Research Labs
+├── README.md                                   # Full project documentation
+├── docker-compose.yml                          # 20+ services across 10 layers
+│
+│
+│   ╔══════════════════════════════════════╗
+│   ║           DOCUMENTATION              ║
+│   ╚══════════════════════════════════════╝
+│
+├── docs/
+│   ├── CITADEL-Architecture.svg                # 10-layer architecture diagram (SVG)
+│   └── CITADEL-Description.docx                # Comprehensive layer descriptions
+│
+│
+│   ╔══════════════════════════════════════╗
+│   ║        DEPLOYMENT AUTOMATION         ║
+│   ╚══════════════════════════════════════╝
+│
+├── scripts/
+│   └── deploy.sh                               # 5-phase deployment script
+│                                               #   Phase 0: Pre-flight (Docker, RAM, sysctl)
+│                                               #   Phase 1: TLS cert generation (Root CA)
+│                                               #   Phase 2: Build custom Docker images
+│                                               #   Phase 3: Staged service startup
+│                                               #   Phase 4: Post-deploy configuration
+│                                               #   Phase 5: Print access info
+│
+│
+│   ╔══════════════════════════════════════╗
+│   ║  LAYER 0 — ZERO TRUST GATEWAY       ║
+│   ╚══════════════════════════════════════╝
+│
+├── nginx-proxy/
+│   ├── nginx.conf                              # Reverse proxy configuration
+│   │                                           #   mTLS (client cert auth, opt-in)
+│   │                                           #   Rate limiting: API 30r/s, Login 5r/m
+│   │                                           #   Security headers: HSTS, CSP, X-Frame
+│   │                                           #   Upstreams: Grafana, Graylog, Wazuh Dashboard
+│   ├── certs/                                  # (generated by deploy.sh)
+│   ├── conf.d/                                 # Additional Nginx includes
+│   └── htpasswd/                               # Basic auth files (optional)
+│
+│
+│   ╔══════════════════════════════════════╗
+│   ║  LAYER 1 — BACKEND STORAGE          ║
+│   ╚══════════════════════════════════════╝
+│
+├── wazuh/config/wazuh_indexer/
+│   ├── opensearch.yml                          # OpenSearch 4.9.2 configuration
+│   │                                           #   TLS: node-to-node + HTTP
+│   │                                           #   Security plugin enabled
+│   │                                           #   Single-node cluster (lab mode)
+│   └── internal_users.yml                      # RBAC user definitions
+│                                               #   admin, kibanaro, readall, snapshotrestore
+│
+│   # MongoDB configured in docker-compose.yml
+│   #   Graylog config store · Named volume
+│
+│
+│   ╔══════════════════════════════════════╗
+│   ║  LAYER 2 — LOG INGESTION            ║
+│   ╚══════════════════════════════════════╝
+│
+├── graylog/
+│   ├── pipelines/                              # Graylog pipeline rule definitions
+│   ├── lookup-tables/                          # Data adapter configs (GreyNoise, MISP)
+│   ├── content-packs/                          # Importable Graylog content packs
+│   └── root-ca.pem                             # (generated by deploy.sh for TLS trust)
+│
+│   # Graylog 6.1 configured in docker-compose.yml
+│   #   Inputs: Syslog TCP/UDP, GELF, Beats
+│   #   Pipeline: ECS normalization, OT field extraction, enrichment
+│   #   Port: 9000
+│
+│
+│   ╔══════════════════════════════════════╗
+│   ║  LAYER 3 — ANALYSIS & DETECTION     ║
+│   ╚══════════════════════════════════════╝
+│
+├── wazuh/custom-wazuh-manager/
+│   ├── Dockerfile                              # Custom Wazuh Manager image
+│   │                                           #   Base: wazuh/wazuh-manager:4.9.2
+│   │                                           #   Adds: Fluent-Bit (alerts → Graylog GELF)
+│   │                                           #   Adds: OT/ICS decoders and rules
+│   ├── entrypoint.sh                           # Starts Wazuh Manager + Fluent-Bit
+│   ├── fluent-bit.conf                         # Tails alerts.json → GELF output
+│   └── parsers.conf                            # Fluent-Bit JSON parser
+│
+├── wazuh/config/wazuh_manager/
+│   ├── ossec.conf                              # Wazuh Manager main configuration
+│   │                                           #   Remote syslog: UDP/1514 (OT/ICS)
+│   │                                           #   FIM: /etc, /usr/bin, /boot
+│   │                                           #   Vulnerability detection: NVD, Canonical
+│   │                                           #   Indexer connection: TLS on :9200
+│   ├── local_rules.xml                         # 30+ custom detection rules
+│   │                                           #   Zero Trust:  100001–100021
+│   │                                           #     SSH brute force, off-hours login
+│   │                                           #     Privilege escalation, direct root
+│   │                                           #     FIM: passwd, shadow, sudoers
+│   │                                           #   AI Integration: 100050–100052
+│   │                                           #     High anomaly score, auth pattern
+│   │                                           #     Data exfiltration indicator
+│   │                                           #   OT/ICS: 100100–100130
+│   │                                           #     Modbus write, diagnostic, flooding
+│   │                                           #     DNP3 write, restart
+│   │                                           #     OPC-UA write, errors
+│   │                                           #     Off-hours industrial activity
+│   └── local_decoder.xml                       # Custom decoders for AI/OT events
+│
+├── praeco/
+│   ├── elastalert2/
+│   │   ├── config.yaml                         # ElastAlert2 → Wazuh Indexer connection
+│   │   └── rules/
+│   │       ├── sigma_schtask_create.yaml       # SIGMA: Scheduled task creation
+│   │       └── sigma_powershell_bypass.yaml    # SIGMA: PowerShell exec policy bypass
+│   └── praeco/
+│       └── praeco.config.json                  # Praeco UI configuration (:3030)
+│
+│
+│   ╔══════════════════════════════════════╗
+│   ║  LAYER 4 — ENDPOINT TELEMETRY       ║
+│   ╚══════════════════════════════════════╝
+│
+│   # Wazuh Agents — deployed on monitored endpoints
+│   #   Registration: :1516 (pre-shared key)
+│   #   Telemetry: logs, FIM, SCA, software inventory
+│   #   Config pushed via agent.conf from Manager
+│
+│   # Velociraptor — configured in docker-compose.yml
+│   #   Server: :8001 (TLS, auto-generated creds)
+│   #   Forensics: VQL queries, artifact collection
+│   #   Out-of-band investigation channel
+│
+│
+│   ╔══════════════════════════════════════╗
+│   ║  LAYER 5 — THREAT INTELLIGENCE      ║
+│   ╚══════════════════════════════════════╝
+│
+│   # MISP — configured in docker-compose.yml
+│   #   Port: :8443 (TLS)
+│   #   Feeds: Abuse.ch, AlienVault OTX
+│   #   Integration: Graylog pipeline enrichment
+│
+│   # GreyNoise — Graylog data adapter
+│   #   IP reputation / internet noise classification
+│   #   Enriches events during pipeline processing
+│
+│
+│   ╔══════════════════════════════════════╗
+│   ║  LAYER 6 — VISUALIZATION            ║
+│   ╚══════════════════════════════════════╝
+│
+├── grafana/
+│   └── provisioning/
+│       ├── datasources/
+│       │   └── datasources.yml                 # Pre-configured data sources
+│       │                                       #   Wazuh Indexer (OpenSearch) :9200
+│       │                                       #   InfluxDB :8086
+│       └── dashboards/
+│           └── dashboards.yml                  # Dashboard provisioning config
+│
+├── wazuh/config/wazuh_dashboard/
+│   ├── opensearch_dashboards.yml               # Dashboard server configuration
+│   └── wazuh.yml                               # Wazuh app plugin settings
+│
+│   # Grafana 11.3 — :3000
+│   #   Multi-tenant (org-based), alert rules
+│   # Wazuh Dashboard — :5601 (TLS)
+│   #   Agent mgmt, FIM, vuln inventory, SCA
+│   # Praeco — :3030
+│   #   ElastAlert2 visual rule builder
+│
+│
+│   ╔══════════════════════════════════════╗
+│   ║  LAYER 7 — SOAR & MANAGEMENT        ║
+│   ╚══════════════════════════════════════╝
+│
+│   # Shuffle SOAR — :3443 (TLS)
+│   #   Visual playbook builder
+│   #   Alert-triggered automated response
+│   #   Integrates: MISP, GreyNoise, Velociraptor
+│
+│   # CoPilot — :5000 (TLS)
+│   #   Unified stack management console
+│   #   Multi-tenant provisioning
+│   #   Connectors: Wazuh, Graylog, Grafana
+│
+│   # Velociraptor Server — :8001 (TLS)
+│   #   Client management, VQL distribution
+│   #   Forensic artifact collection
+│
+│
+│   ╔══════════════════════════════════════╗
+│   ║  LAYER 8 — INFRASTRUCTURE MONITORING ║
+│   ╚══════════════════════════════════════╝
+│
+├── monitoring/
+│   └── telegraf/
+│       └── telegraf.conf                       # Metrics collection agent
+│                                               #   Docker: per-container CPU/mem/net/disk
+│                                               #   Host: load, filesystem, interfaces
+│                                               #   Services: HTTP probes (Wazuh, Graylog, Grafana)
+│                                               #   Output → InfluxDB
+│
+│   # InfluxDB — time-series metrics store
+│   # Uptime Kuma — :3001, service availability
+│   # Docker Network: siem_net (172.25.0.0/16)
+│   #   Named volumes, health checks
+│
+│
+│   ╔══════════════════════════════════════╗
+│   ║  LAYER 9 — AI ANOMALY DETECTION     ║
+│   ╚══════════════════════════════════════╝
+│
+├── ai-anomaly/
+│   ├── Dockerfile                              # Python 3.11 + scikit-learn + opensearch-py
+│   ├── anomaly_detector.py                     # AI anomaly detection engine
+│   │                                           #   Model 1: Authentication Patterns
+│   │                                           #     Features: hour, rule_level, agent_hash,
+│   │                                           #              is_failure, day_of_week
+│   │                                           #   Model 2: Network Behavior
+│   │                                           #     Features: hour, src_port, dst_port,
+│   │                                           #              rule_level, is_high_port
+│   │                                           #   Model 3: OT/ICS Commands
+│   │                                           #     Features: hour, function_code, rule_level,
+│   │                                           #              is_write, day_of_week
+│   │                                           #   Isolation Forest: n_estimators=200,
+│   │                                           #     contamination=0.05, threshold=0.85
+│   │                                           #   Training: every 60min on 24h rolling window
+│   │                                           #   Scoring: every 5min on last 5min of events
+│   │                                           #   Output: GELF → Graylog → rules 100050–100052
+│   ├── requirements.txt                        # scikit-learn, opensearch-py, numpy, graypy
+│   ├── models/                                 # Serialized model files (.joblib)
+│   └── rules/                                  # Anomaly rule definitions
+│
+│
+│   ╔══════════════════════════════════════╗
+│   ║  LAYER 10 — OT/ICS INGESTION        ║
+│   ╚══════════════════════════════════════╝
+│
+├── ot-ics/
+│   ├── Dockerfile                              # Python 3.11 + pymodbus + asyncua
+│   ├── ot_collector.py                         # OT/ICS protocol log collector
+│   │                                           #   Syslog listener: UDP/1514
+│   │                                           #   Modbus TCP (:502)
+│   │                                           #     FC 1–43, write detection (5,6,15,16)
+│   │                                           #     Diagnostic (FC 8), identification (FC 17)
+│   │                                           #   DNP3 (:20000)
+│   │                                           #     FC 0–130, write/operate (2–5)
+│   │                                           #     Cold/warm restart (13–14)
+│   │                                           #     File transfer (15–16, 18, 20)
+│   │                                           #   OPC-UA (:4840)
+│   │                                           #     Service: Read/Write/Call/Browse
+│   │                                           #     Status codes: Good/Bad/Uncertain
+│   │                                           #   Output: GELF → Graylog
+│   ├── requirements.txt                        # pymodbus, asyncua, graypy
+│   ├── decoders/
+│   │   └── ot_decoders.xml                     # Wazuh OT protocol decoders
+│   │                                           #   Generic ICS syslog (PLC/RTU/HMI/SCADA)
+│   │                                           #   Modbus: src/dst IP, unit_id, FC, register
+│   │                                           #   DNP3: FC, IIN, object_type, group/variation
+│   │                                           #   OPC-UA: service, node_id, status_code
+│   ├── parsers/                                # Protocol parser modules
+│   ├── rules/                                  # OT-specific detection rules
+│   └── suricata/
+│       ├── suricata.yaml                       # Suricata IDS configuration
+│       │                                       #   Modbus app-layer parsing enabled
+│       │                                       #   DNP3 app-layer parsing enabled
+│       │                                       #   eve.json output → Wazuh Manager
+│       └── ot-rules/                           # Custom Suricata IDS rules
+│
+│
+│   ╔══════════════════════════════════════╗
+│   ║         SERVICE ENDPOINTS            ║
+│   ╚══════════════════════════════════════╝
+│
+│   Service              Port    Protocol    Default Credentials
+│   ─────────────────    ─────   ────────    ─────────────────────────
+│   Grafana              3000    HTTP        admin / GrafanaAdm1n!ChangeMe
+│   Graylog              9000    HTTP        admin / admin
+│   Wazuh Dashboard      5601    HTTPS       admin / SecretPassword!ChangeMeNow1
+│   MISP                 8443    HTTPS       admin@jovita.io / MISPAdmin!ChangeMe123
+│   Velociraptor         8001    HTTPS       (generated on first run)
+│   CoPilot              5000    HTTPS       (check docker logs)
+│   Shuffle SOAR         3443    HTTPS       (set on first access)
+│   Praeco               3030    HTTP        —
+│   Uptime Kuma          3001    HTTP        (set on first access)
+│   Wazuh API            55000   HTTPS       wazuh-wui / MyS3cr37Pa55w0rd!
+│   Nginx Gateway        443     HTTPS       (proxies all above)
+│   Wazuh Agent Reg.     1516    TCP         —
+│   OT Syslog            1514    UDP         —
+│   Modbus Collector     502     TCP         —
+│   OPC-UA Collector     4840    TCP         —
+│   DNP3 Collector       20000   TCP         —
 ```
 
 ---
