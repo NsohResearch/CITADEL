@@ -1,0 +1,642 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1900" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <!-- Gradients -->
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a0e1a"/>
+      <stop offset="100%" stop-color="#0f1628"/>
+    </linearGradient>
+    <linearGradient id="headerGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1a1f35"/>
+      <stop offset="50%" stop-color="#1e2845"/>
+      <stop offset="100%" stop-color="#1a1f35"/>
+    </linearGradient>
+    <linearGradient id="zeroTrust" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#b91c1c"/>
+    </linearGradient>
+    <linearGradient id="storage" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1e40af"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="ingestion" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#6d28d9"/>
+    </linearGradient>
+    <linearGradient id="analysis" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="endpoints" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="threatIntel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+    <linearGradient id="viz" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0891b2"/>
+      <stop offset="100%" stop-color="#0e7490"/>
+    </linearGradient>
+    <linearGradient id="soar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#be185d"/>
+      <stop offset="100%" stop-color="#9d174d"/>
+    </linearGradient>
+    <linearGradient id="monitoring" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4338ca"/>
+      <stop offset="100%" stop-color="#3730a3"/>
+    </linearGradient>
+    <linearGradient id="aiLayer" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ea580c"/>
+      <stop offset="100%" stop-color="#c2410c"/>
+    </linearGradient>
+    <linearGradient id="otLayer" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#16a34a"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+    <linearGradient id="serviceBox" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.12)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.04)"/>
+    </linearGradient>
+    <linearGradient id="goldAccent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <!-- Glow filter -->
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="softGlow">
+      <feGaussianBlur stdDeviation="1.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="shadow">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="rgba(0,0,0,0.5)"/>
+    </filter>
+    <!-- Grid pattern -->
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.015)" stroke-width="0.5"/>
+    </pattern>
+    <!-- Marker for arrows -->
+    <marker id="arrowWhite" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="rgba(255,255,255,0.5)"/>
+    </marker>
+    <marker id="arrowGold" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#f87171"/>
+    </marker>
+    <marker id="arrowCyan" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#22d3ee"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#4ade80"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1400" height="1900" fill="url(#bgGrad)"/>
+  <rect width="1400" height="1900" fill="url(#grid)"/>
+
+  <!-- ===== HEADER ===== -->
+  <rect x="0" y="0" width="1400" height="130" fill="url(#headerGrad)"/>
+  <line x1="0" y1="130" x2="1400" y2="130" stroke="url(#goldAccent)" stroke-width="2"/>
+
+  <!-- Shield icon -->
+  <g transform="translate(60, 22)">
+    <path d="M42 8 L42 48 Q42 72 22 86 Q2 72 2 48 L2 8 L22 0 Z" fill="none" stroke="#fbbf24" stroke-width="2.5" filter="url(#softGlow)"/>
+    <path d="M22 20 L22 55" stroke="#fbbf24" stroke-width="2"/>
+    <path d="M12 35 L22 45 L32 25" stroke="#fbbf24" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="22" cy="20" r="3" fill="#fbbf24" opacity="0.8"/>
+  </g>
+
+  <!-- Title -->
+  <text x="120" y="52" fill="#ffffff" font-size="36" font-weight="700" letter-spacing="6">CITADEL</text>
+  <text x="120" y="78" fill="#94a3b8" font-size="14" letter-spacing="3" font-weight="300">CRITICAL INFRASTRUCTURE THREAT ANALYSIS, DETECTION &amp; ENRICHMENT LAYER</text>
+  <text x="120" y="105" fill="#64748b" font-size="12" letter-spacing="1.5">FULL OPEN-SOURCE SIEM STACK · ZERO TRUST · AI ANOMALY DETECTION · OT/ICS DEFENSE</text>
+
+  <!-- Nsoh Research Labs branding -->
+  <g transform="translate(1030, 30)">
+    <rect x="0" y="0" width="320" height="80" rx="6" fill="rgba(255,255,255,0.04)" stroke="rgba(251,191,36,0.3)" stroke-width="1"/>
+    <text x="160" y="30" fill="#fbbf24" font-size="15" font-weight="600" text-anchor="middle" letter-spacing="2">NSOH RESEARCH LABS</text>
+    <text x="160" y="50" fill="#94a3b8" font-size="11" text-anchor="middle" letter-spacing="1">jovita.io · NsohResearch/CITADEL</text>
+    <text x="160" y="68" fill="#64748b" font-size="10" text-anchor="middle">Dr. Jovita T. Nsoh, Ph.D. · GPL-3.0</text>
+  </g>
+
+  <!-- ===== LAYER 0: ZERO TRUST GATEWAY ===== -->
+  <g transform="translate(50, 150)">
+    <rect x="0" y="0" width="1300" height="120" rx="8" fill="rgba(220,38,38,0.08)" stroke="rgba(220,38,38,0.4)" stroke-width="1.5" stroke-dasharray="6,3"/>
+    <rect x="0" y="0" width="1300" height="32" rx="8" fill="url(#zeroTrust)" opacity="0.85"/>
+    <rect x="0" y="16" width="1300" height="16" fill="url(#zeroTrust)" opacity="0.85"/>
+    <text x="20" y="22" fill="#ffffff" font-size="13" font-weight="700" letter-spacing="2">LAYER 0</text>
+    <text x="100" y="22" fill="#fecaca" font-size="13" font-weight="500" letter-spacing="1">ZERO TRUST GATEWAY</text>
+
+    <!-- Nginx -->
+    <g transform="translate(30, 48)">
+      <rect x="0" y="0" width="220" height="56" rx="6" fill="url(#serviceBox)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+      <text x="15" y="22" fill="#ffffff" font-size="14" font-weight="600">Nginx Reverse Proxy</text>
+      <text x="15" y="42" fill="#94a3b8" font-size="11">mTLS · HSTS · CSP · Rate Limiting</text>
+    </g>
+
+    <!-- Security Features -->
+    <g transform="translate(290, 48)">
+      <rect x="0" y="0" width="180" height="56" rx="6" fill="url(#serviceBox)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+      <text x="15" y="22" fill="#ffffff" font-size="13" font-weight="600">Client Cert Auth</text>
+      <text x="15" y="42" fill="#94a3b8" font-size="11">X.509 mTLS Verification</text>
+    </g>
+    <g transform="translate(510, 48)">
+      <rect x="0" y="0" width="180" height="56" rx="6" fill="url(#serviceBox)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+      <text x="15" y="22" fill="#ffffff" font-size="13" font-weight="600">Rate Limiting</text>
+      <text x="15" y="42" fill="#94a3b8" font-size="11">API: 30r/s · Login: 5r/m</text>
+    </g>
+    <g transform="translate(730, 48)">
+      <rect x="0" y="0" width="180" height="56" rx="6" fill="url(#serviceBox)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+      <text x="15" y="22" fill="#ffffff" font-size="13" font-weight="600">Security Headers</text>
+      <text x="15" y="42" fill="#94a3b8" font-size="11">HSTS · CSP · X-Frame</text>
+    </g>
+    <g transform="translate(950, 48)">
+      <rect x="0" y="0" width="310" height="56" rx="6" fill="url(#serviceBox)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+      <text x="15" y="22" fill="#ffffff" font-size="13" font-weight="600">TLS Certificate Chain</text>
+      <text x="15" y="42" fill="#94a3b8" font-size="11">CITADEL Root CA → Per-Service Certs (OpenSSL)</text>
+    </g>
+  </g>
+
+  <!-- ===== LAYER 6 & 7: VISUALIZATION + SOAR ===== -->
+  <g transform="translate(50, 290)">
+    <!-- Layer 6: Visualization -->
+    <rect x="0" y="0" width="640" height="120" rx="8" fill="rgba(8,145,178,0.08)" stroke="rgba(8,145,178,0.4)" stroke-width="1"/>
+    <rect x="0" y="0" width="640" height="28" rx="8" fill="url(#viz)" opacity="0.85"/>
+    <rect x="0" y="14" width="640" height="14" fill="url(#viz)" opacity="0.85"/>
+    <text x="16" y="19" fill="#ffffff" font-size="12" font-weight="700" letter-spacing="2">LAYER 6</text>
+    <text x="90" y="19" fill="#cffafe" font-size="12" font-weight="500" letter-spacing="1">VISUALIZATION</text>
+
+    <g transform="translate(20, 42)">
+      <rect x="0" y="0" width="190" height="60" rx="6" fill="url(#serviceBox)" stroke="rgba(34,211,238,0.3)" stroke-width="1"/>
+      <text x="15" y="22" fill="#22d3ee" font-size="14" font-weight="700">Grafana 11.3</text>
+      <text x="15" y="40" fill="#94a3b8" font-size="10">Dashboards · Multi-Tenant</text>
+      <text x="15" y="52" fill="#64748b" font-size="10">:3000</text>
+    </g>
+    <g transform="translate(230, 42)">
+      <rect x="0" y="0" width="190" height="60" rx="6" fill="url(#serviceBox)" stroke="rgba(34,211,238,0.3)" stroke-width="1"/>
+      <text x="15" y="22" fill="#22d3ee" font-size="14" font-weight="700">Wazuh Dashboard</text>
+      <text x="15" y="40" fill="#94a3b8" font-size="10">OpenSearch Dashboards</text>
+      <text x="15" y="52" fill="#64748b" font-size="10">:5601 (TLS)</text>
+    </g>
+    <g transform="translate(440, 42)">
+      <rect x="0" y="0" width="180" height="60" rx="6" fill="url(#serviceBox)" stroke="rgba(34,211,238,0.3)" stroke-width="1"/>
+      <text x="15" y="22" fill="#22d3ee" font-size="14" font-weight="700">Praeco UI</text>
+      <text x="15" y="40" fill="#94a3b8" font-size="10">ElastAlert2 Rule Mgmt</text>
+      <text x="15" y="52" fill="#64748b" font-size="10">:3030</text>
+    </g>
+
+    <!-- Layer 7: SOAR -->
+    <g transform="translate(660, 0)">
+      <rect x="0" y="0" width="640" height="120" rx="8" fill="rgba(190,24,93,0.08)" stroke="rgba(190,24,93,0.4)" stroke-width="1"/>
+      <rect x="0" y="0" width="640" height="28" rx="8" fill="url(#soar)" opacity="0.85"/>
+      <rect x="0" y="14" width="640" height="14" fill="url(#soar)" opacity="0.85"/>
+      <text x="16" y="19" fill="#ffffff" font-size="12" font-weight="700" letter-spacing="2">LAYER 7</text>
+      <text x="90" y="19" fill="#fce7f3" font-size="12" font-weight="500" letter-spacing="1">SOAR &amp; MANAGEMENT</text>
+
+      <g transform="translate(20, 42)">
+        <rect x="0" y="0" width="190" height="60" rx="6" fill="url(#serviceBox)" stroke="rgba(244,114,182,0.3)" stroke-width="1"/>
+        <text x="15" y="22" fill="#f472b6" font-size="14" font-weight="700">Shuffle SOAR</text>
+        <text x="15" y="40" fill="#94a3b8" font-size="10">Playbook Automation</text>
+        <text x="15" y="52" fill="#64748b" font-size="10">:3443 (TLS)</text>
+      </g>
+      <g transform="translate(230, 42)">
+        <rect x="0" y="0" width="190" height="60" rx="6" fill="url(#serviceBox)" stroke="rgba(244,114,182,0.3)" stroke-width="1"/>
+        <text x="15" y="22" fill="#f472b6" font-size="14" font-weight="700">CoPilot</text>
+        <text x="15" y="40" fill="#94a3b8" font-size="10">Unified Stack Mgmt</text>
+        <text x="15" y="52" fill="#64748b" font-size="10">:5000 (TLS)</text>
+      </g>
+      <g transform="translate(440, 42)">
+        <rect x="0" y="0" width="180" height="60" rx="6" fill="url(#serviceBox)" stroke="rgba(244,114,182,0.3)" stroke-width="1"/>
+        <text x="15" y="22" fill="#f472b6" font-size="14" font-weight="700">Velociraptor</text>
+        <text x="15" y="40" fill="#94a3b8" font-size="10">Forensics &amp; IR</text>
+        <text x="15" y="52" fill="#64748b" font-size="10">:8001 (TLS)</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- ===== LAYER 3: ANALYSIS & DETECTION ===== -->
+  <g transform="translate(50, 430)">
+    <rect x="0" y="0" width="1300" height="140" rx="8" fill="rgba(5,150,105,0.06)" stroke="rgba(5,150,105,0.4)" stroke-width="1"/>
+    <rect x="0" y="0" width="1300" height="28" rx="8" fill="url(#analysis)" opacity="0.85"/>
+    <rect x="0" y="14" width="1300" height="14" fill="url(#analysis)" opacity="0.85"/>
+    <text x="16" y="19" fill="#ffffff" font-size="12" font-weight="700" letter-spacing="2">LAYER 3</text>
+    <text x="90" y="19" fill="#d1fae5" font-size="12" font-weight="500" letter-spacing="1">ANALYSIS &amp; DETECTION</text>
+
+    <g transform="translate(20, 42)">
+      <rect x="0" y="0" width="300" height="80" rx="6" fill="url(#serviceBox)" stroke="rgba(52,211,153,0.3)" stroke-width="1"/>
+      <text x="15" y="22" fill="#34d399" font-size="14" font-weight="700">Wazuh Manager 4.9.2</text>
+      <text x="15" y="40" fill="#94a3b8" font-size="10">HIDS · FIM · Vulnerability Detection</text>
+      <text x="15" y="54" fill="#94a3b8" font-size="10">Custom Rules: 100001–100130</text>
+      <text x="15" y="68" fill="#64748b" font-size="10">+ Fluent-Bit → Graylog GELF</text>
+    </g>
+    <g transform="translate(340, 42)">
+      <rect x="0" y="0" width="300" height="80" rx="6" fill="url(#serviceBox)" stroke="rgba(52,211,153,0.3)" stroke-width="1"/>
+      <text x="15" y="22" fill="#34d399" font-size="14" font-weight="700">ElastAlert2 + SIGMA</text>
+      <text x="15" y="40" fill="#94a3b8" font-size="10">Rule-Based Detection Engine</text>
+      <text x="15" y="54" fill="#94a3b8" font-size="10">Scheduled Task · PowerShell Bypass</text>
+      <text x="15" y="68" fill="#64748b" font-size="10">Queries Wazuh Indexer (OpenSearch)</text>
+    </g>
+    <g transform="translate(660, 42)">
+      <rect x="0" y="0" width="300" height="80" rx="6" fill="url(#serviceBox)" stroke="rgba(251,146,60,0.4)" stroke-width="1.5"/>
+      <rect x="0" y="0" width="300" height="80" rx="6" fill="rgba(234,88,12,0.05)"/>
+      <text x="15" y="22" fill="#fb923c" font-size="14" font-weight="700">⬡ AI Anomaly Detector</text>
+      <text x="15" y="40" fill="#94a3b8" font-size="10">Isolation Forest (scikit-learn)</text>
+      <text x="15" y="54" fill="#94a3b8" font-size="10">Auth · Network · OT/ICS Models</text>
+      <text x="15" y="68" fill="#64748b" font-size="10">Retrain: 60min · Score: 5min · Threshold: 0.85</text>
+    </g>
+    <g transform="translate(980, 42)">
+      <rect x="0" y="0" width="295" height="80" rx="6" fill="url(#serviceBox)" stroke="rgba(52,211,153,0.3)" stroke-width="1"/>
+      <text x="15" y="22" fill="#34d399" font-size="14" font-weight="700">Wazuh Rules Engine</text>
+      <text x="15" y="40" fill="#94a3b8" font-size="10">Zero Trust: 100001–100021</text>
+      <text x="15" y="54" fill="#94a3b8" font-size="10">AI Anomaly: 100050–100052</text>
+      <text x="15" y="68" fill="#94a3b8" font-size="10">OT/ICS: 100100–100130</text>
+    </g>
+  </g>
+
+  <!-- ===== LAYER 2: LOG INGESTION ===== -->
+  <g transform="translate(50, 590)">
+    <rect x="0" y="0" width="1300" height="110" rx="8" fill="rgba(124,58,237,0.06)" stroke="rgba(124,58,237,0.4)" stroke-width="1"/>
+    <rect x="0" y="0" width="1300" height="28" rx="8" fill="url(#ingestion)" opacity="0.85"/>
+    <rect x="0" y="14" width="1300" height="14" fill="url(#ingestion)" opacity="0.85"/>
+    <text x="16" y="19" fill="#ffffff" font-size="12" font-weight="700" letter-spacing="2">LAYER 2</text>
+    <text x="90" y="19" fill="#ede9fe" font-size="12" font-weight="500" letter-spacing="1">LOG INGESTION &amp; PROCESSING</text>
+
+    <g transform="translate(20, 40)">
+      <rect x="0" y="0" width="820" height="56" rx="6" fill="url(#serviceBox)" stroke="rgba(167,139,250,0.3)" stroke-width="1"/>
+      <text x="20" y="22" fill="#a78bfa" font-size="16" font-weight="700">Graylog 6.1</text>
+      <text x="160" y="22" fill="#94a3b8" font-size="12">Centralized Log Management</text>
+      <text x="20" y="44" fill="#94a3b8" font-size="10">Syslog TCP/UDP · GELF · Beats · Pipeline Processing · Field Normalization · Enrichment · Smart Routing · :9000</text>
+    </g>
+
+    <!-- Pipeline details -->
+    <g transform="translate(860, 40)">
+      <rect x="0" y="0" width="200" height="56" rx="6" fill="url(#serviceBox)" stroke="rgba(167,139,250,0.3)" stroke-width="1"/>
+      <text x="15" y="22" fill="#a78bfa" font-size="13" font-weight="600">Pipeline Rules</text>
+      <text x="15" y="42" fill="#94a3b8" font-size="10">ECS Normalization · OT Fields</text>
+    </g>
+    <g transform="translate(1080, 40)">
+      <rect x="0" y="0" width="195" height="56" rx="6" fill="url(#serviceBox)" stroke="rgba(167,139,250,0.3)" stroke-width="1"/>
+      <text x="15" y="22" fill="#a78bfa" font-size="13" font-weight="600">MongoDB</text>
+      <text x="15" y="42" fill="#94a3b8" font-size="10">Graylog Config Store</text>
+    </g>
+  </g>
+
+  <!-- ===== LAYER 1 & 5: STORAGE + THREAT INTEL ===== -->
+  <g transform="translate(50, 720)">
+    <!-- Layer 1: Storage -->
+    <rect x="0" y="0" width="640" height="120" rx="8" fill="rgba(30,64,175,0.08)" stroke="rgba(30,64,175,0.4)" stroke-width="1"/>
+    <rect x="0" y="0" width="640" height="28" rx="8" fill="url(#storage)" opacity="0.85"/>
+    <rect x="0" y="14" width="640" height="14" fill="url(#storage)" opacity="0.85"/>
+    <text x="16" y="19" fill="#ffffff" font-size="12" font-weight="700" letter-spacing="2">LAYER 1</text>
+    <text x="90" y="19" fill="#dbeafe" font-size="12" font-weight="500" letter-spacing="1">BACKEND STORAGE</text>
+
+    <g transform="translate(20, 40)">
+      <rect x="0" y="0" width="300" height="62" rx="6" fill="url(#serviceBox)" stroke="rgba(96,165,250,0.3)" stroke-width="1"/>
+      <text x="15" y="22" fill="#60a5fa" font-size="14" font-weight="700">Wazuh Indexer (OpenSearch 4.9.2)</text>
+      <text x="15" y="40" fill="#94a3b8" font-size="10">TLS · Security Plugin · Cluster</text>
+      <text x="15" y="54" fill="#64748b" font-size="10">:9200 (mTLS) · Persistent Volume</text>
+    </g>
+    <g transform="translate(340, 40)">
+      <rect x="0" y="0" width="280" height="62" rx="6" fill="url(#serviceBox)" stroke="rgba(96,165,250,0.3)" stroke-width="1"/>
+      <text x="15" y="22" fill="#60a5fa" font-size="14" font-weight="700">OpenSearch Security</text>
+      <text x="15" y="40" fill="#94a3b8" font-size="10">RBAC · Internal Users · Role Mappings</text>
+      <text x="15" y="54" fill="#64748b" font-size="10">admin · kibanaro · readall · snapshotrestore</text>
+    </g>
+
+    <!-- Layer 5: Threat Intel -->
+    <g transform="translate(660, 0)">
+      <rect x="0" y="0" width="640" height="120" rx="8" fill="rgba(220,38,38,0.06)" stroke="rgba(220,38,38,0.35)" stroke-width="1"/>
+      <rect x="0" y="0" width="640" height="28" rx="8" fill="url(#threatIntel)" opacity="0.85"/>
+      <rect x="0" y="14" width="640" height="14" fill="url(#threatIntel)" opacity="0.85"/>
+      <text x="16" y="19" fill="#ffffff" font-size="12" font-weight="700" letter-spacing="2">LAYER 5</text>
+      <text x="90" y="19" fill="#fecaca" font-size="12" font-weight="500" letter-spacing="1">THREAT INTELLIGENCE</text>
+
+      <g transform="translate(20, 40)">
+        <rect x="0" y="0" width="200" height="62" rx="6" fill="url(#serviceBox)" stroke="rgba(248,113,113,0.3)" stroke-width="1"/>
+        <text x="15" y="22" fill="#f87171" font-size="14" font-weight="700">MISP</text>
+        <text x="15" y="40" fill="#94a3b8" font-size="10">Threat Intel Platform</text>
+        <text x="15" y="54" fill="#64748b" font-size="10">:8443 (TLS) · IoC Sharing</text>
+      </g>
+      <g transform="translate(240, 40)">
+        <rect x="0" y="0" width="190" height="62" rx="6" fill="url(#serviceBox)" stroke="rgba(248,113,113,0.3)" stroke-width="1"/>
+        <text x="15" y="22" fill="#f87171" font-size="14" font-weight="700">GreyNoise</text>
+        <text x="15" y="40" fill="#94a3b8" font-size="10">IP Reputation / Noise</text>
+        <text x="15" y="54" fill="#64748b" font-size="10">Graylog Data Adapter</text>
+      </g>
+      <g transform="translate(450, 40)">
+        <rect x="0" y="0" width="170" height="62" rx="6" fill="url(#serviceBox)" stroke="rgba(248,113,113,0.3)" stroke-width="1"/>
+        <text x="15" y="22" fill="#f87171" font-size="14" font-weight="700">MISP Feeds</text>
+        <text x="15" y="40" fill="#94a3b8" font-size="10">Abuse.ch · OTX</text>
+        <text x="15" y="54" fill="#64748b" font-size="10">Automated Enrichment</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- ===== LAYER 4 & 10: ENDPOINTS + OT/ICS ===== -->
+  <g transform="translate(50, 860)">
+    <!-- Layer 4: Endpoints -->
+    <rect x="0" y="0" width="640" height="140" rx="8" fill="rgba(217,119,6,0.06)" stroke="rgba(217,119,6,0.4)" stroke-width="1"/>
+    <rect x="0" y="0" width="640" height="28" rx="8" fill="url(#endpoints)" opacity="0.85"/>
+    <rect x="0" y="14" width="640" height="14" fill="url(#endpoints)" opacity="0.85"/>
+    <text x="16" y="19" fill="#ffffff" font-size="12" font-weight="700" letter-spacing="2">LAYER 4</text>
+    <text x="90" y="19" fill="#fef3c7" font-size="12" font-weight="500" letter-spacing="1">ENDPOINT TELEMETRY</text>
+
+    <g transform="translate(20, 40)">
+      <rect x="0" y="0" width="290" height="82" rx="6" fill="url(#serviceBox)" stroke="rgba(251,191,36,0.3)" stroke-width="1"/>
+      <text x="15" y="22" fill="#fbbf24" font-size="14" font-weight="700">Wazuh Agents</text>
+      <text x="15" y="40" fill="#94a3b8" font-size="10">Endpoint Telemetry Collection</text>
+      <text x="15" y="54" fill="#94a3b8" font-size="10">FIM · Log Collection · SCA</text>
+      <text x="15" y="68" fill="#64748b" font-size="10">Registration: :1516 · Syslog: :1514</text>
+    </g>
+    <g transform="translate(330, 40)">
+      <rect x="0" y="0" width="290" height="82" rx="6" fill="url(#serviceBox)" stroke="rgba(251,191,36,0.3)" stroke-width="1"/>
+      <text x="15" y="22" fill="#fbbf24" font-size="14" font-weight="700">Velociraptor Client</text>
+      <text x="15" y="40" fill="#94a3b8" font-size="10">Endpoint Forensics &amp; IR</text>
+      <text x="15" y="54" fill="#94a3b8" font-size="10">VQL Queries · Artifact Collection</text>
+      <text x="15" y="68" fill="#64748b" font-size="10">Client → Server :8001</text>
+    </g>
+
+    <!-- Layer 10: OT/ICS -->
+    <g transform="translate(660, 0)">
+      <rect x="0" y="0" width="640" height="140" rx="8" fill="rgba(22,163,74,0.06)" stroke="rgba(22,163,74,0.4)" stroke-width="1.5"/>
+      <rect x="0" y="0" width="640" height="28" rx="8" fill="url(#otLayer)" opacity="0.85"/>
+      <rect x="0" y="14" width="640" height="14" fill="url(#otLayer)" opacity="0.85"/>
+      <text x="16" y="19" fill="#ffffff" font-size="12" font-weight="700" letter-spacing="2">LAYER 10</text>
+      <text x="100" y="19" fill="#dcfce7" font-size="12" font-weight="500" letter-spacing="1">OT/ICS INGESTION</text>
+      <rect x="248" y="5" width="38" height="18" rx="4" fill="rgba(74,222,128,0.2)" stroke="rgba(74,222,128,0.5)" stroke-width="0.5"/>
+      <text x="256" y="17" fill="#4ade80" font-size="9" font-weight="700">NEW</text>
+
+      <g transform="translate(20, 40)">
+        <rect x="0" y="0" width="300" height="82" rx="6" fill="url(#serviceBox)" stroke="rgba(74,222,128,0.4)" stroke-width="1.5"/>
+        <rect x="0" y="0" width="300" height="82" rx="6" fill="rgba(22,163,74,0.04)"/>
+        <text x="15" y="22" fill="#4ade80" font-size="14" font-weight="700">⬡ OT/ICS Log Collector</text>
+        <text x="15" y="40" fill="#94a3b8" font-size="10">Modbus TCP (:502) · FC 1–43</text>
+        <text x="15" y="54" fill="#94a3b8" font-size="10">DNP3 (:20000) · FC 0–130</text>
+        <text x="15" y="68" fill="#94a3b8" font-size="10">OPC-UA (:4840) · Service Monitor</text>
+      </g>
+      <g transform="translate(340, 40)">
+        <rect x="0" y="0" width="280" height="82" rx="6" fill="url(#serviceBox)" stroke="rgba(74,222,128,0.4)" stroke-width="1.5"/>
+        <rect x="0" y="0" width="280" height="82" rx="6" fill="rgba(22,163,74,0.04)"/>
+        <text x="15" y="22" fill="#4ade80" font-size="14" font-weight="700">⬡ Suricata IDS</text>
+        <text x="15" y="40" fill="#94a3b8" font-size="10">Modbus/DNP3 App-Layer Parsing</text>
+        <text x="15" y="54" fill="#94a3b8" font-size="10">eve.json → Wazuh Manager</text>
+        <text x="15" y="68" fill="#94a3b8" font-size="10">Industrial Protocol Detection</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- ===== LAYER 8: INFRASTRUCTURE MONITORING ===== -->
+  <g transform="translate(50, 1020)">
+    <rect x="0" y="0" width="1300" height="100" rx="8" fill="rgba(67,56,202,0.06)" stroke="rgba(67,56,202,0.4)" stroke-width="1"/>
+    <rect x="0" y="0" width="1300" height="28" rx="8" fill="url(#monitoring)" opacity="0.85"/>
+    <rect x="0" y="14" width="1300" height="14" fill="url(#monitoring)" opacity="0.85"/>
+    <text x="16" y="19" fill="#ffffff" font-size="12" font-weight="700" letter-spacing="2">LAYER 8</text>
+    <text x="90" y="19" fill="#e0e7ff" font-size="12" font-weight="500" letter-spacing="1">INFRASTRUCTURE MONITORING</text>
+
+    <g transform="translate(20, 40)">
+      <rect x="0" y="0" width="250" height="46" rx="6" fill="url(#serviceBox)" stroke="rgba(129,140,248,0.3)" stroke-width="1"/>
+      <text x="15" y="20" fill="#818cf8" font-size="14" font-weight="700">InfluxDB</text>
+      <text x="15" y="38" fill="#94a3b8" font-size="10">Time-Series Metrics Store</text>
+    </g>
+    <g transform="translate(290, 40)">
+      <rect x="0" y="0" width="350" height="46" rx="6" fill="url(#serviceBox)" stroke="rgba(129,140,248,0.3)" stroke-width="1"/>
+      <text x="15" y="20" fill="#818cf8" font-size="14" font-weight="700">Telegraf</text>
+      <text x="15" y="38" fill="#94a3b8" font-size="10">Docker · Host · Service Health (Wazuh, Graylog, Grafana)</text>
+    </g>
+    <g transform="translate(660, 40)">
+      <rect x="0" y="0" width="250" height="46" rx="6" fill="url(#serviceBox)" stroke="rgba(129,140,248,0.3)" stroke-width="1"/>
+      <text x="15" y="20" fill="#818cf8" font-size="14" font-weight="700">Uptime Kuma</text>
+      <text x="15" y="38" fill="#94a3b8" font-size="10">Service Availability · :3001</text>
+    </g>
+    <g transform="translate(930, 40)">
+      <rect x="0" y="0" width="345" height="46" rx="6" fill="url(#serviceBox)" stroke="rgba(129,140,248,0.3)" stroke-width="1"/>
+      <text x="15" y="20" fill="#818cf8" font-size="14" font-weight="700">Docker Network: siem_net</text>
+      <text x="15" y="38" fill="#94a3b8" font-size="10">172.25.0.0/16 · Named Volumes · Health Checks</text>
+    </g>
+  </g>
+
+  <!-- ===== DATA FLOW ARROWS ===== -->
+  <!-- Layer 0 → Layers 6/7 -->
+  <line x1="700" y1="270" x2="700" y2="290" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" marker-end="url(#arrowWhite)"/>
+
+  <!-- Layers 6/7 → Layer 3 -->
+  <line x1="370" y1="410" x2="370" y2="430" stroke="rgba(34,211,238,0.4)" stroke-width="1.5" marker-end="url(#arrowCyan)"/>
+  <line x1="1020" y1="410" x2="1020" y2="430" stroke="rgba(244,114,182,0.4)" stroke-width="1.5" marker-end="url(#arrowWhite)"/>
+
+  <!-- Layer 3 → Layer 2 -->
+  <line x1="400" y1="570" x2="400" y2="590" stroke="rgba(52,211,153,0.4)" stroke-width="1.5" marker-end="url(#arrowGreen)"/>
+  <line x1="700" y1="570" x2="700" y2="590" stroke="rgba(52,211,153,0.4)" stroke-width="1.5" marker-end="url(#arrowGreen)"/>
+
+  <!-- Layer 2 → Layer 1 & 5 -->
+  <line x1="370" y1="700" x2="370" y2="720" stroke="rgba(167,139,250,0.4)" stroke-width="1.5" marker-end="url(#arrowWhite)"/>
+  <line x1="1020" y1="700" x2="1020" y2="720" stroke="rgba(167,139,250,0.4)" stroke-width="1.5" marker-end="url(#arrowWhite)"/>
+
+  <!-- Layer 4/10 → Layer 2 (upward) -->
+  <path d="M 370 860 L 370 845 Q 370 835 360 835 L 100 835 Q 90 835 90 825 L 90 710" stroke="rgba(251,191,36,0.3)" stroke-width="1.5" fill="none" stroke-dasharray="4,3" marker-end="url(#arrowGold)"/>
+  <path d="M 1020 860 L 1020 845 Q 1020 835 1010 835 L 1310 835 Q 1320 835 1320 825 L 1320 710" stroke="rgba(74,222,128,0.3)" stroke-width="1.5" fill="none" stroke-dasharray="4,3" marker-end="url(#arrowGreen)"/>
+
+  <!-- AI Anomaly feedback loop -->
+  <path d="M 960 510 Q 1360 510 1360 650 Q 1360 700 1340 700" stroke="rgba(251,146,60,0.35)" stroke-width="1.5" fill="none" stroke-dasharray="5,3" marker-end="url(#arrowGold)"/>
+  <text x="1362" y="605" fill="rgba(251,146,60,0.5)" font-size="9" transform="rotate(90,1362,605)" text-anchor="middle">AI FEEDBACK</text>
+
+  <!-- ===== LAYER 9: AI MODEL DETAIL ===== -->
+  <g transform="translate(50, 1145)">
+    <rect x="0" y="0" width="1300" height="150" rx="8" fill="rgba(234,88,12,0.05)" stroke="rgba(234,88,12,0.4)" stroke-width="1.5"/>
+    <rect x="0" y="0" width="1300" height="28" rx="8" fill="url(#aiLayer)" opacity="0.85"/>
+    <rect x="0" y="14" width="1300" height="14" fill="url(#aiLayer)" opacity="0.85"/>
+    <text x="16" y="19" fill="#ffffff" font-size="12" font-weight="700" letter-spacing="2">LAYER 9</text>
+    <text x="90" y="19" fill="#ffedd5" font-size="12" font-weight="500" letter-spacing="1">AI ANOMALY DETECTION — ISOLATION FOREST ENGINE</text>
+    <rect x="420" y="5" width="38" height="18" rx="4" fill="rgba(251,146,60,0.2)" stroke="rgba(251,146,60,0.5)" stroke-width="0.5"/>
+    <text x="428" y="17" fill="#fb923c" font-size="9" font-weight="700">NEW</text>
+
+    <!-- Three models -->
+    <g transform="translate(20, 40)">
+      <rect x="0" y="0" width="400" height="95" rx="6" fill="url(#serviceBox)" stroke="rgba(251,146,60,0.3)" stroke-width="1"/>
+      <text x="15" y="22" fill="#fb923c" font-size="13" font-weight="700">Model 1: Authentication Patterns</text>
+      <text x="15" y="42" fill="#94a3b8" font-size="10">Features: hour_of_day, rule_level, agent_id_hash, is_failure, day_of_week</text>
+      <text x="15" y="58" fill="#94a3b8" font-size="10">Detects: Brute force, credential stuffing, off-hours access, anomalous agents</text>
+      <text x="15" y="78" fill="#64748b" font-size="10">n_estimators=200 · contamination=0.05 · min_events=50</text>
+    </g>
+    <g transform="translate(440, 40)">
+      <rect x="0" y="0" width="400" height="95" rx="6" fill="url(#serviceBox)" stroke="rgba(251,146,60,0.3)" stroke-width="1"/>
+      <text x="15" y="22" fill="#fb923c" font-size="13" font-weight="700">Model 2: Network Behavior</text>
+      <text x="15" y="42" fill="#94a3b8" font-size="10">Features: hour_of_day, src_port, dst_port, rule_level, is_high_port</text>
+      <text x="15" y="58" fill="#94a3b8" font-size="10">Detects: Lateral movement, port scanning, C2 beacons, data exfiltration</text>
+      <text x="15" y="78" fill="#64748b" font-size="10">n_estimators=200 · contamination=0.05 · min_events=50</text>
+    </g>
+    <g transform="translate(860, 40)">
+      <rect x="0" y="0" width="415" height="95" rx="6" fill="url(#serviceBox)" stroke="rgba(74,222,128,0.3)" stroke-width="1"/>
+      <text x="15" y="22" fill="#4ade80" font-size="13" font-weight="700">Model 3: OT/ICS Command Anomaly</text>
+      <text x="15" y="42" fill="#94a3b8" font-size="10">Features: hour_of_day, function_code, rule_level, is_write, day_of_week</text>
+      <text x="15" y="58" fill="#94a3b8" font-size="10">Detects: Unauthorized writes, off-hours PLC commands, protocol abuse</text>
+      <text x="15" y="78" fill="#64748b" font-size="10">n_estimators=200 · contamination=0.05 · min_events=30</text>
+    </g>
+  </g>
+
+  <!-- ===== DEPLOYMENT & NETWORK DETAILS ===== -->
+  <g transform="translate(50, 1320)">
+    <rect x="0" y="0" width="1300" height="190" rx="8" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+    <rect x="0" y="0" width="1300" height="28" rx="8" fill="rgba(255,255,255,0.06)"/>
+    <rect x="0" y="14" width="1300" height="14" fill="rgba(255,255,255,0.06)"/>
+    <text x="16" y="19" fill="#ffffff" font-size="12" font-weight="700" letter-spacing="2">DEPLOYMENT</text>
+    <text x="130" y="19" fill="#94a3b8" font-size="12" font-weight="500" letter-spacing="1">DOCKER COMPOSE · 20+ SERVICES · SINGLE-HOST DEPLOYMENT</text>
+
+    <!-- Deploy phases -->
+    <g transform="translate(20, 42)">
+      <rect x="0" y="0" width="240" height="130" rx="6" fill="url(#serviceBox)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+      <text x="15" y="20" fill="#ffffff" font-size="12" font-weight="700">5-Phase Deploy Script</text>
+      <text x="15" y="40" fill="#fbbf24" font-size="10">Phase 0:</text><text x="70" y="40" fill="#94a3b8" font-size="10">Pre-flight (Docker, RAM, sysctl)</text>
+      <text x="15" y="56" fill="#fbbf24" font-size="10">Phase 1:</text><text x="70" y="56" fill="#94a3b8" font-size="10">TLS Cert Chain (Root CA)</text>
+      <text x="15" y="72" fill="#fbbf24" font-size="10">Phase 2:</text><text x="70" y="72" fill="#94a3b8" font-size="10">Build Custom Images (3)</text>
+      <text x="15" y="88" fill="#fbbf24" font-size="10">Phase 3:</text><text x="70" y="88" fill="#94a3b8" font-size="10">Staged Service Startup</text>
+      <text x="15" y="104" fill="#fbbf24" font-size="10">Phase 4:</text><text x="70" y="104" fill="#94a3b8" font-size="10">Post-Deploy Config</text>
+      <text x="15" y="120" fill="#fbbf24" font-size="10">Phase 5:</text><text x="70" y="120" fill="#94a3b8" font-size="10">Print Access Info</text>
+    </g>
+
+    <!-- Custom images -->
+    <g transform="translate(280, 42)">
+      <rect x="0" y="0" width="240" height="130" rx="6" fill="url(#serviceBox)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+      <text x="15" y="20" fill="#ffffff" font-size="12" font-weight="700">Custom Docker Images</text>
+      <text x="15" y="44" fill="#34d399" font-size="11">citadel/wazuh-manager:4.9.2</text>
+      <text x="15" y="60" fill="#64748b" font-size="9">Base + Fluent-Bit + OT Decoders</text>
+      <text x="15" y="82" fill="#fb923c" font-size="11">citadel/ai-anomaly-detector:1.0</text>
+      <text x="15" y="98" fill="#64748b" font-size="9">Python + scikit-learn + opensearch-py</text>
+      <text x="15" y="120" fill="#4ade80" font-size="11">citadel/ot-log-collector:1.0</text>
+    </g>
+
+    <!-- Network -->
+    <g transform="translate(540, 42)">
+      <rect x="0" y="0" width="240" height="130" rx="6" fill="url(#serviceBox)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+      <text x="15" y="20" fill="#ffffff" font-size="12" font-weight="700">Network &amp; Volumes</text>
+      <text x="15" y="44" fill="#94a3b8" font-size="10">Network: siem_net (172.25.0.0/16)</text>
+      <text x="15" y="62" fill="#94a3b8" font-size="10">Volumes: wazuh_indexer_data</text>
+      <text x="15" y="78" fill="#94a3b8" font-size="10">         graylog_data, grafana_data</text>
+      <text x="15" y="94" fill="#94a3b8" font-size="10">         mongodb_data, influxdb_data</text>
+      <text x="15" y="114" fill="#64748b" font-size="10">Health Checks on Critical Services</text>
+    </g>
+
+    <!-- System requirements -->
+    <g transform="translate(800, 42)">
+      <rect x="0" y="0" width="230" height="130" rx="6" fill="url(#serviceBox)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+      <text x="15" y="20" fill="#ffffff" font-size="12" font-weight="700">System Requirements</text>
+      <text x="15" y="44" fill="#94a3b8" font-size="10">OS: Ubuntu 22.04+ / Debian 12+</text>
+      <text x="15" y="62" fill="#94a3b8" font-size="10">RAM: 16GB min / 24GB+ rec</text>
+      <text x="15" y="78" fill="#94a3b8" font-size="10">CPU: 4+ cores</text>
+      <text x="15" y="94" fill="#94a3b8" font-size="10">Disk: 100GB+ SSD</text>
+      <text x="15" y="114" fill="#94a3b8" font-size="10">Docker 24.0+ / Compose V2</text>
+    </g>
+
+    <!-- Based on -->
+    <g transform="translate(1050, 42)">
+      <rect x="0" y="0" width="225" height="130" rx="6" fill="url(#serviceBox)" stroke="rgba(251,191,36,0.2)" stroke-width="1"/>
+      <text x="15" y="20" fill="#ffffff" font-size="12" font-weight="700">License &amp; Origin</text>
+      <text x="15" y="44" fill="#fbbf24" font-size="11">GPL-3.0 Open Source</text>
+      <text x="15" y="60" fill="#64748b" font-size="9">Nsoh Research Labs · jovita.io</text>
+      <text x="15" y="82" fill="#fbbf24" font-size="11">Docker Compose V2</text>
+      <text x="15" y="98" fill="#64748b" font-size="9">Single-Host Deployment</text>
+      <text x="15" y="120" fill="#94a3b8" font-size="10">See CREDITS in README</text>
+    </g>
+  </g>
+
+  <!-- ===== EXTERNAL DATA SOURCES (bottom) ===== -->
+  <g transform="translate(50, 1535)">
+    <rect x="0" y="0" width="1300" height="100" rx="8" fill="rgba(255,255,255,0.015)" stroke="rgba(255,255,255,0.08)" stroke-width="1" stroke-dasharray="6,4"/>
+    <text x="20" y="22" fill="#64748b" font-size="11" font-weight="600" letter-spacing="2">EXTERNAL DATA SOURCES</text>
+
+    <!-- Icons row -->
+    <g transform="translate(20, 38)">
+      <rect x="0" y="0" width="140" height="46" rx="5" fill="url(#serviceBox)" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
+      <text x="12" y="18" fill="#94a3b8" font-size="11" font-weight="600">Linux / Windows</text>
+      <text x="12" y="36" fill="#64748b" font-size="9">Endpoint Agents</text>
+    </g>
+    <g transform="translate(175, 38)">
+      <rect x="0" y="0" width="140" height="46" rx="5" fill="url(#serviceBox)" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
+      <text x="12" y="18" fill="#94a3b8" font-size="11" font-weight="600">Firewalls</text>
+      <text x="12" y="36" fill="#64748b" font-size="9">Syslog UDP/TCP</text>
+    </g>
+    <g transform="translate(330, 38)">
+      <rect x="0" y="0" width="140" height="46" rx="5" fill="url(#serviceBox)" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
+      <text x="12" y="18" fill="#94a3b8" font-size="11" font-weight="600">Cloud APIs</text>
+      <text x="12" y="36" fill="#64748b" font-size="9">AWS / GCP / Azure</text>
+    </g>
+    <g transform="translate(485, 38)">
+      <rect x="0" y="0" width="140" height="46" rx="5" fill="url(#serviceBox)" stroke="rgba(74,222,128,0.15)" stroke-width="0.5"/>
+      <text x="12" y="18" fill="#4ade80" font-size="11" font-weight="600">PLCs / RTUs</text>
+      <text x="12" y="36" fill="#64748b" font-size="9">Modbus TCP :502</text>
+    </g>
+    <g transform="translate(640, 38)">
+      <rect x="0" y="0" width="140" height="46" rx="5" fill="url(#serviceBox)" stroke="rgba(74,222,128,0.15)" stroke-width="0.5"/>
+      <text x="12" y="18" fill="#4ade80" font-size="11" font-weight="600">SCADA / HMI</text>
+      <text x="12" y="36" fill="#64748b" font-size="9">DNP3 :20000</text>
+    </g>
+    <g transform="translate(795, 38)">
+      <rect x="0" y="0" width="140" height="46" rx="5" fill="url(#serviceBox)" stroke="rgba(74,222,128,0.15)" stroke-width="0.5"/>
+      <text x="12" y="18" fill="#4ade80" font-size="11" font-weight="600">OPC-UA Servers</text>
+      <text x="12" y="36" fill="#64748b" font-size="9">OPC-UA :4840</text>
+    </g>
+    <g transform="translate(950, 38)">
+      <rect x="0" y="0" width="140" height="46" rx="5" fill="url(#serviceBox)" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
+      <text x="12" y="18" fill="#94a3b8" font-size="11" font-weight="600">Threat Feeds</text>
+      <text x="12" y="36" fill="#64748b" font-size="9">Abuse.ch · OTX</text>
+    </g>
+    <g transform="translate(1105, 38)">
+      <rect x="0" y="0" width="170" height="46" rx="5" fill="url(#serviceBox)" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
+      <text x="12" y="18" fill="#94a3b8" font-size="11" font-weight="600">Network Traffic</text>
+      <text x="12" y="36" fill="#64748b" font-size="9">Suricata Tap / Mirror</text>
+    </g>
+  </g>
+
+  <!-- ===== DATA FLOW LEGEND ===== -->
+  <g transform="translate(50, 1660)">
+    <rect x="0" y="0" width="1300" height="90" rx="8" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+    <text x="20" y="22" fill="#64748b" font-size="11" font-weight="600" letter-spacing="2">DATA FLOW LEGEND</text>
+
+    <!-- Flow types -->
+    <line x1="30" y1="46" x2="80" y2="46" stroke="#22d3ee" stroke-width="2"/>
+    <text x="90" y="50" fill="#94a3b8" font-size="11">Visualization Queries</text>
+
+    <line x1="270" y1="46" x2="320" y2="46" stroke="#34d399" stroke-width="2"/>
+    <text x="330" y="50" fill="#94a3b8" font-size="11">Detection → Ingestion</text>
+
+    <line x1="530" y1="46" x2="580" y2="46" stroke="#a78bfa" stroke-width="2"/>
+    <text x="590" y="50" fill="#94a3b8" font-size="11">Ingestion → Storage/Intel</text>
+
+    <line x1="790" y1="46" x2="840" y2="46" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4,3"/>
+    <text x="850" y="50" fill="#94a3b8" font-size="11">Endpoint Telemetry</text>
+
+    <line x1="1020" y1="46" x2="1070" y2="46" stroke="#4ade80" stroke-width="2" stroke-dasharray="4,3"/>
+    <text x="1080" y="50" fill="#94a3b8" font-size="11">OT/ICS Protocol Data</text>
+
+    <line x1="30" y1="74" x2="80" y2="74" stroke="#fb923c" stroke-width="2" stroke-dasharray="5,3"/>
+    <text x="90" y="78" fill="#94a3b8" font-size="11">AI Feedback Loop</text>
+
+    <rect x="270" y="64" width="16" height="16" rx="3" fill="rgba(251,146,60,0.15)" stroke="rgba(251,146,60,0.5)" stroke-width="1"/>
+    <text x="292" y="78" fill="#94a3b8" font-size="11">⬡ = Custom CITADEL Component (AI, OT/ICS, Zero Trust)</text>
+
+    <!-- Service count -->
+    <text x="760" y="78" fill="#64748b" font-size="11">20+ Docker Services · 34 Config Files · 3,036 Lines</text>
+  </g>
+
+  <!-- ===== FOOTER ===== -->
+  <rect x="0" y="1770" width="1400" height="130" fill="rgba(255,255,255,0.015)"/>
+  <line x1="0" y1="1770" x2="1400" y2="1770" stroke="rgba(251,191,36,0.2)" stroke-width="1"/>
+
+  <g transform="translate(60, 1795)">
+    <!-- Shield small -->
+    <path d="M18 4 L18 20 Q18 30 9 36 Q0 30 0 20 L0 4 L9 0 Z" fill="none" stroke="#fbbf24" stroke-width="1.5" opacity="0.6"/>
+    <path d="M9 10 L9 22" stroke="#fbbf24" stroke-width="1" opacity="0.6"/>
+
+    <text x="28" y="14" fill="#fbbf24" font-size="16" font-weight="700" letter-spacing="4">CITADEL</text>
+    <text x="28" y="32" fill="#64748b" font-size="10" letter-spacing="1">Critical Infrastructure Threat Analysis, Detection &amp; Enrichment Layer</text>
+  </g>
+
+  <text x="700" y="1830" fill="#475569" font-size="11" text-anchor="middle">© 2026 Nsoh Research Labs (jovita.io) · Dr. Jovita T. Nsoh, Ph.D. · University of Houston, Cullen College of Engineering</text>
+  <text x="700" y="1852" fill="#475569" font-size="11" text-anchor="middle">github.com/NsohResearch/CITADEL · GPL-3.0 · Open-Source SIEM for Critical Infrastructure</text>
+  <text x="700" y="1878" fill="#334155" font-size="10" text-anchor="middle" letter-spacing="1">ARCHITECTURE DIAGRAM v1.0.0 · FEBRUARY 2026</text>
+</svg>

@@ -2,7 +2,7 @@
 
 **Critical Infrastructure Threat Analysis, Detection & Enrichment Layer**
 
-> A full open-source SIEM stack with Zero Trust enforcement, AI-driven anomaly detection, and OT/ICS protocol defense — built on [SOCFortress OSSIEM](https://github.com/socfortress/OSSIEM).
+> A full open-source SIEM stack with Zero Trust enforcement, AI-driven anomaly detection, and OT/ICS protocol defense.
 
 **Author:** Dr. Jovita T. Nsoh, Ph.D.  
 **Organization:** [Nsoh Research Labs](https://jovita.io)  
@@ -14,7 +14,9 @@
 
 ## What is CITADEL?
 
-CITADEL extends the SOCFortress open-source SIEM series (12 parts) into a research-grade, defense-oriented platform purpose-built for critical infrastructure environments. It adds three layers the original series does not cover: a Zero Trust gateway with mTLS enforcement, an AI anomaly detection engine using Isolation Forest models, and native OT/ICS protocol ingestion for Modbus TCP, DNP3, and OPC-UA.
+CITADEL (Critical Infrastructure Threat Analysis, Detection and Enrichment Layer) is a comprehensive, open-source Security Information and Event Management (SIEM) platform purpose-built for critical infrastructure defense. Designed and maintained by Nsoh Research Labs, CITADEL integrates twenty-plus security services into a unified, container-orchestrated architecture that spans ten functional layers, from endpoint telemetry collection through AI-driven anomaly detection, Zero Trust access enforcement, and automated incident response.
+The platform addresses a fundamental gap in modern security operations: most open-source SIEM deployments are designed for enterprise IT environments and lack native support for Operational Technology (OT) and Industrial Control System (ICS) protocols. CITADEL closes this gap by incorporating protocol-aware log collectors for Modbus TCP, DNP3, and OPC-UA alongside a machine-learning-based anomaly detection engine that builds behavioral baselines for authentication patterns, network traffic, and industrial control commands.
+CITADEL deploys as a single Docker Compose stack requiring no commercial licenses. Every service communicates over TLS-encrypted channels with mutual certificate authentication available at the gateway layer. Role-based access control operates independently at each tier, from the OpenSearch indexer through the visualization dashboards and SOAR orchestration layer, enforcing the principle of least privilege throughout the detection and response pipeline.
 
 The stack deploys as a single `docker-compose.yml` with 20+ integrated services across 10 architectural layers.
 
@@ -70,8 +72,6 @@ The stack deploys as a single `docker-compose.yml` with 20+ integrated services 
 ---
 
 ## Component Map
-
-| SOCFortress Part | Original | CITADEL | Enhancement |
 |-----|---------------------|-----------------|-------------|
 | 1 | Wazuh-Indexer | Wazuh-Indexer 4.9.2 | mTLS, hardened OpenSearch |
 | 2 | Graylog | Graylog 6.1 | OT/ICS pipeline rules |
