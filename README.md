@@ -44,12 +44,12 @@ The stack deploys as a single `docker-compose.yml` with 20+ integrated services 
 | 10 | MISP | MISP (latest) | Automated threat sharing |
 | 11 | MISP Automation | Graylog→MISP pipeline | Hash, IP, domain enrichment |
 | 12 | SIGMA/Praeco | ElastAlert2 + Praeco | Pre-built SIGMA rules |
-| — | *New* | **AI Anomaly Detector** | Isolation Forest (auth, net, OT) |
-| — | *New* | **OT/ICS Collector** | Modbus, DNP3, OPC-UA parsing |
-| — | *New* | **Zero Trust Gateway** | Nginx mTLS, RBAC, rate limits |
-| — | *New* | **Suricata IDS** | Industrial protocol detection |
-| — | Shuffle | Shuffle SOAR | Automated playbook response |
-| — | CoPilot | SOCFortress CoPilot | Unified stack management |
+| 13| *New* | **AI Anomaly Detector** | Isolation Forest (auth, net, OT) |
+| 14| *New* | **OT/ICS Collector** | Modbus, DNP3, OPC-UA parsing |
+| 15 | *New* | **Zero Trust Gateway** | Nginx mTLS, RBAC, rate limits |
+| 16 | *New* | **Suricata IDS** | Industrial protocol detection |
+| 17| Shuffle | Shuffle SOAR | Automated playbook response |
+| 18| CoPilot | SOCFortress CoPilot | Unified stack management |
 
 ---
 
