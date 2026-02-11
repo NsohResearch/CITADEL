@@ -1,0 +1,26 @@
+# =============================================================================
+# SIGMA Rule: PowerShell Execution Policy Bypass
+# MITRE ATT&CK: T1059.001 - PowerShell
+# =============================================================================
+name: "SIGMA - PowerShell Execution Policy Bypass"
+type: any
+index: wazuh-alerts-*
+
+filter:
+  - query:
+      query_string:
+        query: 'rule.groups:"windows" AND data.win.eventdata.commandLine:(*powershell* AND *-ExecutionPolicy* AND *Bypass*)'
+
+alert:
+  - "gelf"
+
+gelf_host: "graylog"
+gelf_port: 12201
+gelf_type: "elastalert2_sigma"
+
+alert_text: |
+  SIGMA Rule Match: PowerShell Execution Policy Bypass
+  Agent: {agent[name]}
+  Command: {data[win][eventdata][commandLine]}
+  MITRE ATT&CK: T1059.001
+  Severity: High

@@ -1,0 +1,28 @@
+# =============================================================================
+# SIGMA Rule: Scheduled Task Created via Command Line
+# MITRE ATT&CK: T1053.005 - Scheduled Task/Job
+# =============================================================================
+name: "SIGMA - Scheduled Task Created via CLI"
+type: any
+index: wazuh-alerts-*
+
+filter:
+  - query:
+      query_string:
+        query: 'rule.groups:"windows" AND rule.groups:"sysmon_event1" AND data.win.eventdata.commandLine:(*schtasks* AND */create* AND */ru*)'
+
+alert:
+  - "gelf"
+
+gelf_host: "graylog"
+gelf_port: 12201
+gelf_type: "elastalert2_sigma"
+
+alert_text: |
+  SIGMA Rule Match: Scheduled Task Created via Command Line
+  Rule: {rule[description]}
+  Agent: {agent[name]} ({agent[id]})
+  Command: {data[win][eventdata][commandLine]}
+  User: {data[win][eventdata][user]}
+  MITRE ATT&CK: T1053.005
+  Severity: High

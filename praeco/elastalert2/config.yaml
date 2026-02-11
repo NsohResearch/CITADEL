@@ -1,0 +1,23 @@
+# =============================================================================
+# ElastAlert2 Configuration
+# Connected to Wazuh Indexer for SIGMA-based detection
+# =============================================================================
+es_host: wazuh.indexer
+es_port: 9200
+es_username: admin
+es_password: SecretPassword!ChangeMeNow1
+
+use_ssl: true
+verify_certs: false
+
+rules_folder: /opt/elastalert/rules
+run_every:
+  minutes: 1
+buffer_time:
+  minutes: 15
+
+writeback_index: elastalert_status
+writeback_alias: elastalert_alerts
+
+alert_time_limit:
+  days: 2

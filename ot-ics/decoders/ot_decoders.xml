@@ -1,0 +1,68 @@
+<!--
+  =============================================================================
+  OT/ICS Protocol Decoders for Wazuh Manager
+  Supports: Modbus TCP, DNP3, OPC-UA syslog formats
+  =============================================================================
+-->
+
+<!-- Modbus TCP Decoder -->
+<decoder name="modbus">
+  <prematch>^modbus|^MODBUS</prematch>
+</decoder>
+
+<decoder name="modbus-fields">
+  <parent>modbus</parent>
+  <regex offset="after_parent">src_ip=(\S+) dst_ip=(\S+) unit_id=(\d+) fc=(\d+) reg=(\S+) val=(\S+)</regex>
+  <order>srcip,dstip,modbus.unit_id,modbus.function_code,modbus.register,modbus.value</order>
+</decoder>
+
+<decoder name="modbus-fields-alt">
+  <parent>modbus</parent>
+  <regex offset="after_parent">(\S+) -> (\S+) \[FC:(\d+)\] \[Reg:(\S+)\] \[Val:(\S+)\]</regex>
+  <order>srcip,dstip,modbus.function_code,modbus.register,modbus.value</order>
+</decoder>
+
+<!-- DNP3 Decoder -->
+<decoder name="dnp3">
+  <prematch>^dnp3|^DNP3</prematch>
+</decoder>
+
+<decoder name="dnp3-fields">
+  <parent>dnp3</parent>
+  <regex offset="after_parent">src=(\S+) dst=(\S+) fc=(\d+) iin=(\S+) obj=(\S+)</regex>
+  <order>srcip,dstip,dnp3.function_code,dnp3.iin,dnp3.object_type</order>
+</decoder>
+
+<decoder name="dnp3-fields-alt">
+  <parent>dnp3</parent>
+  <regex offset="after_parent">(\S+) -> (\S+) \[FC:(\d+)\] \[Grp:(\d+)\] \[Var:(\d+)\]</regex>
+  <order>srcip,dstip,dnp3.function_code,dnp3.group,dnp3.variation</order>
+</decoder>
+
+<!-- OPC-UA Decoder -->
+<decoder name="opcua">
+  <prematch>^opcua|^OPC-UA|^OPCUA</prematch>
+</decoder>
+
+<decoder name="opcua-fields">
+  <parent>opcua</parent>
+  <regex offset="after_parent">client=(\S+) service=(\S+) node=(\S+) status=(\S+)</regex>
+  <order>srcip,opcua.service,opcua.node_id,opcua.status_code</order>
+</decoder>
+
+<decoder name="opcua-fields-alt">
+  <parent>opcua</parent>
+  <regex offset="after_parent">(\S+) \[(\S+)\] NodeId=(\S+) Status=(\S+)</regex>
+  <order>srcip,opcua.service,opcua.node_id,opcua.status_code</order>
+</decoder>
+
+<!-- Generic ICS Syslog Decoder -->
+<decoder name="ics-generic">
+  <prematch>^ICS|^SCADA|^PLC|^RTU|^HMI</prematch>
+</decoder>
+
+<decoder name="ics-generic-fields">
+  <parent>ics-generic</parent>
+  <regex offset="after_parent">device=(\S+) type=(\S+) src=(\S+) action=(\S+) detail=(\.+)</regex>
+  <order>ics.device_name,ics.device_type,srcip,ics.action,ics.detail</order>
+</decoder>

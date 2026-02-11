@@ -1,0 +1,20 @@
+# =============================================================================
+# Wazuh Indexer Internal Users
+# Run securityadmin.sh after modifying passwords
+# =============================================================================
+---
+_meta:
+  type: "internalusers"
+  config_version: 2
+
+admin:
+  hash: "$2y$12$K/SpTnVFBFD7KOrc7rIilOIaa/RTsCAsCXx/DhRmJE0x0RA0KWRxS"
+  reserved: true
+  backend_roles:
+    - "admin"
+  description: "Admin user"
+
+kibanaserver:
+  hash: "$2y$12$K/SpTnVFBFD7KOrc7rIilOIaa/RTsCAsCXx/DhRmJE0x0RA0KWRxS"
+  reserved: true
+  description: "Kibanaserver user"

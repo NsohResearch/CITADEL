@@ -1,0 +1,61 @@
+# =============================================================================
+# Suricata Configuration for OT/ICS Protocol Detection
+# Focuses on Modbus, DNP3, and industrial protocol anomalies
+# =============================================================================
+%YAML 1.1
+---
+
+vars:
+  address-groups:
+    HOME_NET: "[192.168.0.0/16,10.0.0.0/8,172.16.0.0/12]"
+    EXTERNAL_NET: "!$HOME_NET"
+    OT_NET: "[10.10.0.0/16]"
+    HMI_SERVERS: "[10.10.1.0/24]"
+    PLC_DEVICES: "[10.10.2.0/24]"
+  port-groups:
+    MODBUS_PORTS: "502"
+    DNP3_PORTS: "20000"
+    OPCUA_PORTS: "4840"
+
+default-log-dir: /var/log/suricata/
+
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      types:
+        - alert
+        - anomaly:
+            enabled: yes
+        - dns
+        - tls
+        - files
+        - modbus
+        - dnp3
+
+app-layer:
+  protocols:
+    modbus:
+      enabled: yes
+      detection-ports:
+        dp: $MODBUS_PORTS
+      stream-depth: 0
+
+    dnp3:
+      enabled: yes
+      detection-ports:
+        dp: $DNP3_PORTS
+
+    http:
+      enabled: yes
+
+    tls:
+      enabled: yes
+
+    dns:
+      enabled: yes
+
+rule-files:
+  - suricata.rules
+  - ot-rules/*.rules

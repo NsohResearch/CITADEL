@@ -1,0 +1,7 @@
+{
+  "appName": "CITADEL - SIGMA Detection",
+  "elastalertApi": "http://elastalert2:3030",
+  "elasticsearchUrl": "https://wazuh.indexer:9200",
+  "elasticsearchUsername": "admin",
+  "elasticsearchPassword": "SecretPassword!ChangeMeNow1"
+}

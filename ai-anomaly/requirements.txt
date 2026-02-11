@@ -1,0 +1,9 @@
+scikit-learn==1.5.2
+numpy==1.26.4
+pandas==2.2.3
+opensearch-py==2.7.1
+requests==2.32.3
+schedule==1.2.2
+graypy==2.1.0
+pyyaml==6.0.2
+joblib==1.4.2

@@ -1,0 +1,15 @@
+<!--
+  Custom Local Decoders - CITADEL
+  Includes: AI anomaly alert decoder, generic JSON decoder
+-->
+
+<!-- AI Anomaly Alert Decoder (from GELF re-ingestion) -->
+<decoder name="ai-anomaly-alert">
+  <prematch>^ai-anomaly-detector</prematch>
+</decoder>
+
+<decoder name="ai-anomaly-alert-fields">
+  <parent>ai-anomaly-alert</parent>
+  <regex>score=(\S+) type=(\S+) category=(\S+) agent=(\S+)</regex>
+  <order>ai_anomaly_score,ai_anomaly_type,ai_anomaly_category,agent.name</order>
+</decoder>

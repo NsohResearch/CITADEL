@@ -1,0 +1,234 @@
+# CITADEL
+
+**Critical Infrastructure Threat Analysis, Detection & Enrichment Layer**
+
+> A full open-source SIEM stack with Zero Trust enforcement, AI-driven anomaly detection, and OT/ICS protocol defense — built on [SOCFortress OSSIEM](https://github.com/socfortress/OSSIEM).
+
+**Author:** Dr. Jovita T. Nsoh, Ph.D.  
+**Organization:** [Nsoh Research Labs](https://jovita.io)  
+**Repository:** [NsohResearch/CITADEL](https://github.com/NsohResearch/CITADEL)  
+**License:** GPL-3.0  
+**Origin:** SOCFortress OSSIEM by Taylor Walton  
+
+---
+
+## What is CITADEL?
+
+CITADEL extends the SOCFortress open-source SIEM series (12 parts) into a research-grade, defense-oriented platform purpose-built for critical infrastructure environments. It adds three layers the original series does not cover: a Zero Trust gateway with mTLS enforcement, an AI anomaly detection engine using Isolation Forest models, and native OT/ICS protocol ingestion for Modbus TCP, DNP3, and OPC-UA.
+
+The stack deploys as a single `docker-compose.yml` with 20+ integrated services across 10 architectural layers.
+
+---
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                  LAYER 0: ZERO TRUST GATEWAY                │
+│                  Nginx (mTLS, rate limiting, CSP)           │
+├─────────────────────────────────────────────────────────────┤
+│  LAYER 6: VISUALIZATION    │  LAYER 7: SOAR & MANAGEMENT   │
+│  ┌─────────┐ ┌──────────┐  │  ┌─────────┐ ┌────────────┐  │
+│  │ Grafana │ │  Wazuh   │  │  │ Shuffle │ │  CoPilot   │  │
+│  │         │ │Dashboard │  │  │ (SOAR)  │ │(SOCFortress)│  │
+│  └────┬────┘ └────┬─────┘  │  └────┬────┘ └─────┬──────┘  │
+├───────┼───────────┼────────┼───────┼────────────┼──────────┤
+│  LAYER 3: ANALYSIS & DETECTION                              │
+│  ┌──────────────┐  ┌──────────────┐  ┌────────────────┐    │
+│  │ Wazuh Manager│  │ ElastAlert2  │  │ AI Anomaly     │    │
+│  │ (HIDS/FIM)   │  │ (SIGMA Rules)│  │ Detector (ML)  │    │
+│  │ + Fluent-Bit │  │ + Praeco UI  │  │ Isolation Forest│   │
+│  └──────┬───────┘  └──────┬───────┘  └───────┬────────┘    │
+├─────────┼─────────────────┼──────────────────┼─────────────┤
+│  LAYER 2: LOG INGESTION & PROCESSING                        │
+│  ┌────────────────────────────────────────────────────┐     │
+│  │                    Graylog                          │     │
+│  │  Pipelines • Normalization • Enrichment • Routing  │     │
+│  └────────────────────────┬───────────────────────────┘     │
+├───────────────────────────┼─────────────────────────────────┤
+│  LAYER 5: THREAT INTEL    │  LAYER 1: BACKEND STORAGE       │
+│  ┌──────┐ ┌──────────┐   │  ┌──────────────┐ ┌─────────┐  │
+│  │ MISP │ │GreyNoise │   │  │Wazuh Indexer │ │ MongoDB │  │
+│  │      │ │(Graylog) │   │  │ (OpenSearch) │ │         │  │
+│  └──────┘ └──────────┘   │  └──────────────┘ └─────────┘  │
+├───────────────────────────┼─────────────────────────────────┤
+│  LAYER 4: ENDPOINTS       │  LAYER 10: OT/ICS INGESTION    │
+│  ┌──────────┐ ┌────────┐ │  ┌───────────┐ ┌────────────┐  │
+│  │  Wazuh   │ │Veloci- │ │  │OT/ICS Log │ │ Suricata   │  │
+│  │  Agents  │ │raptor  │ │  │ Collector │ │ (IDS/IPS)  │  │
+│  └──────────┘ └────────┘ │  │Modbus/DNP3│ │            │  │
+│                           │  │OPC-UA     │ │            │  │
+│                           │  └───────────┘ └────────────┘  │
+├───────────────────────────┴─────────────────────────────────┤
+│  LAYER 8: INFRASTRUCTURE MONITORING                         │
+│  ┌──────────┐ ┌──────────┐ ┌─────────────┐                │
+│  │InfluxDB  │ │ Telegraf │ │ Uptime Kuma │                │
+│  └──────────┘ └──────────┘ └─────────────┘                │
+└─────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Component Map
+
+| SOCFortress Part | Original | CITADEL | Enhancement |
+|-----|---------------------|-----------------|-------------|
+| 1 | Wazuh-Indexer | Wazuh-Indexer 4.9.2 | mTLS, hardened OpenSearch |
+| 2 | Graylog | Graylog 6.1 | OT/ICS pipeline rules |
+| 3 | Wazuh Manager | Custom image + Fluent-Bit | AI anomaly rules, OT decoders |
+| 4 | Wazuh Agents | Standard agents | OT/ICS endpoint support |
+| 5 | Graylog Pipelines | Enhanced pipelines | Field normalization + OT fields |
+| 6 | Grafana | Grafana 11.3 | OT/ICS + AI anomaly dashboards |
+| 7 | Firewall Logs | Suricata + Syslog | Modbus/DNP3/OPC-UA ingestion |
+| 8 | GreyNoise | GreyNoise + MISP API | Automated IoC enrichment |
+| 9 | Log Normalization | ECS-style + OT fields | Industrial protocol fields |
+| 10 | MISP | MISP (latest) | Automated threat sharing |
+| 11 | MISP Automation | Graylog→MISP pipeline | Hash, IP, domain enrichment |
+| 12 | SIGMA/Praeco | ElastAlert2 + Praeco | Pre-built SIGMA rules |
+| — | *New* | **AI Anomaly Detector** | Isolation Forest (auth, net, OT) |
+| — | *New* | **OT/ICS Collector** | Modbus, DNP3, OPC-UA parsing |
+| — | *New* | **Zero Trust Gateway** | Nginx mTLS, RBAC, rate limits |
+| — | *New* | **Suricata IDS** | Industrial protocol detection |
+| — | Shuffle | Shuffle SOAR | Automated playbook response |
+| — | CoPilot | SOCFortress CoPilot | Unified stack management |
+
+---
+
+## Prerequisites
+
+- **OS:** Ubuntu 22.04+ / Debian 12+
+- **RAM:** 16GB minimum (24GB+ recommended)
+- **CPU:** 4+ cores
+- **Disk:** 100GB+ SSD
+- **Docker:** 24.0+ with Compose V2
+- **OpenSSL:** For TLS certificate generation
+
+---
+
+## Deployment
+
+```bash
+cd /opt
+git clone https://github.com/NsohResearch/CITADEL.git citadel && cd citadel
+
+# Full automated deployment (all 5 phases)
+sudo bash scripts/deploy.sh full
+
+# Individual phases:
+sudo bash scripts/deploy.sh preflight   # Check prerequisites
+sudo bash scripts/deploy.sh certs       # Generate TLS certificates
+sudo bash scripts/deploy.sh build       # Build custom Docker images
+sudo bash scripts/deploy.sh deploy      # Start all services
+sudo bash scripts/deploy.sh post        # Post-deployment config
+sudo bash scripts/deploy.sh info        # Print access endpoints
+sudo bash scripts/deploy.sh down        # Stop everything
+```
+
+---
+
+## Service Endpoints
+
+| Service | URL | Default Credentials |
+|---------|-----|-------------------|
+| Grafana | `http://localhost:3000` | admin / GrafanaAdm1n!ChangeMe |
+| Graylog | `http://localhost:9000` | admin / admin |
+| Wazuh Dashboard | `https://localhost:5601` | admin / SecretPassword!ChangeMeNow1 |
+| MISP | `https://localhost:8443` | admin@jovita.io / MISPAdmin!ChangeMe123 |
+| Velociraptor | `https://localhost:8001` | (generated on first run) |
+| CoPilot | `https://localhost:5000` | (check docker logs) |
+| Shuffle | `https://localhost:3443` | (set on first access) |
+| Praeco | `http://localhost:3030` | — |
+| Uptime Kuma | `http://localhost:3001` | (set on first access) |
+| Wazuh API | `https://localhost:55000` | wazuh-wui / MyS3cr37Pa55w0rd! |
+| OT Syslog | `localhost:1514` | — |
+| OPC-UA | `localhost:4840` | — |
+| Modbus TCP | `localhost:502` | — |
+
+---
+
+## Zero Trust Enhancements
+
+**mTLS:** All inter-service communication uses TLS. Client certificate verification is pre-configured — uncomment in `nginx-proxy/nginx.conf` to enforce.
+
+**RBAC:** Role mappings across Wazuh Indexer (OpenSearch Security), Graylog (built-in roles), Grafana (org-based multi-tenancy), and CoPilot (customer-scoped provisioning).
+
+**Security Headers:** HSTS, CSP, X-Frame-Options, X-Content-Type-Options, and rate limiting enforced at the gateway.
+
+---
+
+## AI Anomaly Detection
+
+Three Isolation Forest models retrain hourly on rolling 24-hour windows:
+
+1. **Authentication Pattern Detector** — Login time distribution, failure velocity, agent clustering
+2. **Network Behavior Baseline** — Port distribution, connection patterns, traffic volume
+3. **OT/ICS Command Anomaly** — Function code frequency, off-hours activity, write-command density
+
+Alerts feed back to Graylog via GELF and trigger Wazuh rules 100050–100052.
+
+---
+
+## OT/ICS Integration
+
+**Protocols:** Modbus TCP (port 502), DNP3 (port 20000), OPC-UA (port 4840)
+
+**Detection:** Wazuh rules 100100–100130, Suricata IDS with native Modbus/DNP3 parsing, custom syslog decoders, off-hours correlation.
+
+---
+
+## Post-Deployment Checklist
+
+1. [ ] Change all default passwords in `.env`
+2. [ ] Import Wazuh root CA into Graylog keystore
+3. [ ] Create Graylog inputs (Syslog, GELF, Beats)
+4. [ ] Configure Graylog pipeline rules for normalization
+5. [ ] Deploy Wazuh agents to endpoints
+6. [ ] Configure MISP feeds (Abuse.ch, AlienVault OTX)
+7. [ ] Create Grafana dashboards
+8. [ ] Configure Shuffle SOAR workflows
+9. [ ] Set up Velociraptor client deployment
+10. [ ] Configure CoPilot connectors
+11. [ ] Enable mTLS for full Zero Trust enforcement
+12. [ ] Test OT/ICS ingestion with simulated traffic
+
+---
+
+## Project Structure
+
+```
+citadel/
+├── .env                          # Global configuration
+├── docker-compose.yml            # 20+ services, 10 layers
+├── scripts/deploy.sh             # 5-phase automated deployment
+├── wazuh/
+│   ├── custom-wazuh-manager/     # Dockerfile + Fluent-Bit
+│   └── config/                   # Indexer, Manager, Dashboard
+├── graylog/                      # Pipelines, CA cert
+├── grafana/                      # Provisioning, dashboards
+├── misp/                         # Threat intel platform
+├── velociraptor/                 # Forensics & IR
+├── praeco/                       # ElastAlert2 + SIGMA rules
+├── monitoring/                   # InfluxDB + Telegraf
+├── ai-anomaly/                   # Isolation Forest engine
+├── ot-ics/                       # Protocol collectors + Suricata
+└── nginx-proxy/                  # Zero Trust gateway
+```
+
+---
+
+## Citation
+
+```
+Nsoh, J.T. (2026). CITADEL: Critical Infrastructure Threat Analysis,
+Detection and Enrichment Layer. Nsoh Research Labs.
+University of Houston, Cullen College of Engineering.
+https://github.com/NsohResearch/CITADEL
+```
+
+---
+
+## Credits
+
+- [SOCFortress](https://github.com/socfortress) & [Taylor Walton](https://www.youtube.com/@taylorwalton_socfortress) — original OSSIEM stack
+- [Wazuh](https://github.com/wazuh) — core HIDS platform
+- [dLoProdz](https://github.com/dLoProdz/OSSIEM) — Docker composition groundwork

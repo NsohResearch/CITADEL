@@ -1,0 +1,609 @@
+# =============================================================================
+# CITADEL - Docker Compose
+# Critical Infrastructure Threat Analysis, Detection & Enrichment Layer
+# Full Open Source SIEM Stack with Zero Trust, AI, and OT/ICS Defense
+# =============================================================================
+# Origin: SOCFortress OSSIEM (GPL-3.0)
+# Author: Dr. Jovita T. Nsoh, Ph.D. — Nsoh Research Labs (jovita.io)
+# Repository: https://github.com/NsohResearch/CITADEL
+# =============================================================================
+#
+# ARCHITECTURE LAYERS:
+#   Layer 0: Network & Trust (nginx-proxy, internal mTLS)
+#   Layer 1: Backend Storage (wazuh-indexer, mongodb)
+#   Layer 2: Log Ingestion & Processing (graylog, fluent-bit)
+#   Layer 3: Analysis & Detection (wazuh-manager, praeco/elastalert2)
+#   Layer 4: Endpoint Collection (wazuh-agent, velociraptor)
+#   Layer 5: Threat Intelligence (misp, greyNoise via Graylog)
+#   Layer 6: Visualization & Dashboards (grafana, wazuh-dashboard)
+#   Layer 7: Orchestration & Response (shuffle, copilot)
+#   Layer 8: Infrastructure Monitoring (influxdb, telegraf, uptime-kuma)
+#   Layer 9: AI Anomaly Detection (custom Python service)
+#   Layer 10: OT/ICS Ingestion (custom parsers + Suricata)
+# =============================================================================
+
+services:
+
+  # ===========================================================================
+  # LAYER 0: ZERO TRUST GATEWAY
+  # ===========================================================================
+
+  nginx-proxy:
+    image: nginx:1.25-alpine
+    container_name: nginx-proxy
+    restart: unless-stopped
+    ports:
+      - "${NGINX_HTTP_PORT:-80}:80"
+      - "${NGINX_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./nginx-proxy/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx-proxy/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx-proxy/certs:/etc/nginx/certs:ro
+      - ./nginx-proxy/htpasswd:/etc/nginx/htpasswd:ro
+    networks:
+      siem_net:
+        ipv4_address: 172.25.0.2
+    depends_on:
+      - grafana
+      - graylog
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ===========================================================================
+  # LAYER 1: BACKEND STORAGE
+  # ===========================================================================
+
+  wazuh.indexer:
+    image: wazuh/wazuh-indexer:4.9.2
+    container_name: wazuh.indexer
+    restart: unless-stopped
+    environment:
+      - "OPENSEARCH_JAVA_OPTS=${INDEXER_JAVA_OPTS:--Xms1g -Xmx1g}"
+      - "DISABLE_INSTALL_DEMO_CONFIG=true"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+      - wazuh_indexer_data:/var/lib/wazuh-indexer
+      - ./wazuh/config/wazuh_indexer_ssl_certs/root-ca.pem:/usr/share/wazuh-indexer/certs/root-ca.pem:ro
+      - ./wazuh/config/wazuh_indexer_ssl_certs/wazuh.indexer-key.pem:/usr/share/wazuh-indexer/certs/wazuh.indexer-key.pem:ro
+      - ./wazuh/config/wazuh_indexer_ssl_certs/wazuh.indexer.pem:/usr/share/wazuh-indexer/certs/wazuh.indexer.pem:ro
+      - ./wazuh/config/wazuh_indexer_ssl_certs/admin.pem:/usr/share/wazuh-indexer/certs/admin.pem:ro
+      - ./wazuh/config/wazuh_indexer_ssl_certs/admin-key.pem:/usr/share/wazuh-indexer/certs/admin-key.pem:ro
+      - ./wazuh/config/wazuh_indexer/opensearch.yml:/usr/share/wazuh-indexer/opensearch.yml:ro
+      - ./wazuh/config/wazuh_indexer/internal_users.yml:/usr/share/wazuh-indexer/opensearch-security/internal_users.yml:ro
+    networks:
+      siem_net:
+        ipv4_address: 172.25.0.3
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk https://localhost:9200 -u admin:${INDEXER_PASSWORD} | grep -q 'wazuh.indexer'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  mongodb:
+    image: mongo:${MONGO_VERSION:-6.0}
+    container_name: mongodb
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      siem_net:
+        ipv4_address: 172.25.0.4
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # ===========================================================================
+  # LAYER 2: LOG INGESTION & PROCESSING
+  # ===========================================================================
+
+  graylog:
+    image: graylog/graylog:6.1
+    container_name: graylog
+    restart: unless-stopped
+    environment:
+      - GRAYLOG_PASSWORD_SECRET=${GRAYLOG_PASSWORD_SECRET}
+      - GRAYLOG_ROOT_PASSWORD_SHA2=${GRAYLOG_ROOT_PASSWORD_SHA2}
+      - GRAYLOG_HTTP_EXTERNAL_URI=${GRAYLOG_HTTP_EXTERNAL_URI}
+      - GRAYLOG_ELASTICSEARCH_HOSTS=${GRAYLOG_ELASTICSEARCH_HOSTS}
+      - GRAYLOG_MONGODB_URI=${GRAYLOG_MONGODB_URI}
+      - GRAYLOG_HTTP_BIND_ADDRESS=0.0.0.0:9000
+      - "GRAYLOG_SERVER_JAVA_OPTS=${GRAYLOG_JAVA_OPTS:--Xms1g -Xmx1g}"
+    ports:
+      - "9000:9000"       # Graylog Web UI
+      - "1514:1514"       # Syslog TCP (Wazuh + OT/ICS)
+      - "1514:1514/udp"   # Syslog UDP
+      - "1515:1515"       # GELF TCP
+      - "1515:1515/udp"   # GELF UDP
+      - "12201:12201"     # GELF HTTP
+      - "12201:12201/udp" # GELF UDP
+      - "5044:5044"       # Beats input
+    volumes:
+      - graylog_data:/usr/share/graylog/data
+      - ./graylog/root-ca.pem:/usr/share/graylog/data/config/root-ca.pem:ro
+      - ./graylog/pipelines:/usr/share/graylog/data/pipelines:ro
+      - ./graylog/content-packs:/usr/share/graylog/data/contentpacks:ro
+    networks:
+      siem_net:
+        ipv4_address: 172.25.0.5
+    depends_on:
+      wazuh.indexer:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9000/api/system/lbstatus || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+
+  # ===========================================================================
+  # LAYER 3: ANALYSIS & DETECTION ENGINE
+  # ===========================================================================
+
+  wazuh.manager:
+    build:
+      context: ./wazuh/custom-wazuh-manager
+      dockerfile: Dockerfile
+    image: citadel/wazuh-manager:4.9.2-custom
+    container_name: wazuh.manager
+    restart: unless-stopped
+    environment:
+      - INDEXER_URL=${INDEXER_URL}
+      - INDEXER_USERNAME=${INDEXER_USERNAME}
+      - INDEXER_PASSWORD=${INDEXER_PASSWORD}
+      - FILEBEAT_SSL_VERIFICATION_MODE=full
+      - SSL_CERTIFICATE_AUTHORITIES=/etc/ssl/root-ca.pem
+      - SSL_CERTIFICATE=/etc/ssl/filebeat.pem
+      - SSL_KEY=/etc/ssl/filebeat-key.pem
+      - API_USERNAME=${WAZUH_API_USER}
+      - API_PASSWORD=${WAZUH_API_PASSWORD}
+    ports:
+      - "1516:1516"       # Agent registration
+      - "55000:55000"     # Wazuh API
+    volumes:
+      - wazuh_api_config:/var/ossec/api/configuration
+      - wazuh_etc:/var/ossec/etc
+      - wazuh_logs:/var/ossec/logs
+      - wazuh_queue:/var/ossec/queue
+      - wazuh_var_multigroups:/var/ossec/var/multigroups
+      - wazuh_integrations:/var/ossec/integrations
+      - wazuh_active_response:/var/ossec/active-response/bin
+      - wazuh_agentless:/var/ossec/agentless
+      - wazuh_wodles:/var/ossec/wodles
+      - filebeat_etc:/etc/filebeat
+      - filebeat_var:/var/lib/filebeat
+      - ./wazuh/config/wazuh_indexer_ssl_certs/root-ca.pem:/etc/ssl/root-ca.pem:ro
+      - ./wazuh/config/wazuh_indexer_ssl_certs/wazuh.manager.pem:/etc/ssl/filebeat.pem:ro
+      - ./wazuh/config/wazuh_indexer_ssl_certs/wazuh.manager-key.pem:/etc/ssl/filebeat-key.pem:ro
+      - ./wazuh/config/wazuh_manager/ossec.conf:/wazuh-config-mount/etc/ossec.conf:ro
+      - ./wazuh/config/wazuh_manager/local_rules.xml:/var/ossec/etc/rules/local_rules.xml:ro
+      - ./wazuh/config/wazuh_manager/local_decoder.xml:/var/ossec/etc/decoders/local_decoder.xml:ro
+      - ./ot-ics/decoders/ot_decoders.xml:/var/ossec/etc/decoders/ot_decoders.xml:ro
+      - ./ot-ics/rules/ot_rules.xml:/var/ossec/etc/rules/ot_rules.xml:ro
+    networks:
+      siem_net:
+        ipv4_address: 172.25.0.10
+
+  wazuh.dashboard:
+    image: wazuh/wazuh-dashboard:4.9.2
+    container_name: wazuh.dashboard
+    restart: unless-stopped
+    environment:
+      - INDEXER_USERNAME=${INDEXER_USERNAME}
+      - INDEXER_PASSWORD=${INDEXER_PASSWORD}
+      - WAZUH_API_URL=https://wazuh.manager
+      - DASHBOARD_USERNAME=kibanaserver
+      - DASHBOARD_PASSWORD=${INDEXER_PASSWORD}
+      - API_USERNAME=${WAZUH_API_USER}
+      - API_PASSWORD=${WAZUH_API_PASSWORD}
+    ports:
+      - "${WAZUH_DASHBOARD_PORT:-5601}:5601"
+    volumes:
+      - ./wazuh/config/wazuh_indexer_ssl_certs/wazuh.dashboard.pem:/usr/share/wazuh-dashboard/certs/wazuh-dashboard.pem:ro
+      - ./wazuh/config/wazuh_indexer_ssl_certs/wazuh.dashboard-key.pem:/usr/share/wazuh-dashboard/certs/wazuh-dashboard-key.pem:ro
+      - ./wazuh/config/wazuh_indexer_ssl_certs/root-ca.pem:/usr/share/wazuh-dashboard/certs/root-ca.pem:ro
+      - ./wazuh/config/wazuh_dashboard/opensearch_dashboards.yml:/usr/share/wazuh-dashboard/config/opensearch_dashboards.yml:ro
+      - ./wazuh/config/wazuh_dashboard/wazuh.yml:/usr/share/wazuh-dashboard/data/wazuh/config/wazuh.yml:ro
+    networks:
+      siem_net:
+        ipv4_address: 172.25.0.11
+    depends_on:
+      - wazuh.indexer
+      - wazuh.manager
+
+  # Praeco + ElastAlert2 (SIGMA Detection Engine - Part 12)
+  elastalert2:
+    image: ghcr.io/jertel/elastalert2/elastalert2:2.19.0
+    container_name: elastalert2
+    restart: unless-stopped
+    volumes:
+      - ./praeco/elastalert2/config.yaml:/opt/elastalert/config.yaml:ro
+      - ./praeco/elastalert2/rules:/opt/elastalert/rules
+      - elastalert_rules:/opt/elastalert/rules_active
+    networks:
+      siem_net:
+        ipv4_address: 172.25.0.12
+    depends_on:
+      wazuh.indexer:
+        condition: service_healthy
+
+  praeco:
+    image: praecoapp/praeco:latest
+    container_name: praeco
+    restart: unless-stopped
+    ports:
+      - "${PRAECO_PORT:-3030}:8080"
+    environment:
+      - VUE_APP_BASE_URL=http://praeco:8080
+    volumes:
+      - ./praeco/praeco/praeco.config.json:/var/lib/praeco/praeco.config.json:ro
+      - elastalert_rules:/var/lib/praeco/rules
+    networks:
+      siem_net:
+        ipv4_address: 172.25.0.13
+    depends_on:
+      - elastalert2
+
+  # ===========================================================================
+  # LAYER 5: THREAT INTELLIGENCE
+  # ===========================================================================
+
+  misp:
+    image: ghcr.io/nukib/misp:latest
+    container_name: misp
+    restart: unless-stopped
+    environment:
+      - MISP_BASEURL=${MISP_BASEURL}
+      - MISP_EMAIL=${MISP_ADMIN_EMAIL}
+      - MISP_ADMIN_PASSPHRASE=${MISP_ADMIN_PASSPHRASE}
+    ports:
+      - "8443:443"
+      - "8080:80"
+    volumes:
+      - misp_data:/var/www/MISP/app/files
+      - misp_config:/var/www/MISP/app/Config
+      - misp_db:/var/lib/mysql
+    networks:
+      siem_net:
+        ipv4_address: 172.25.0.20
+
+  # ===========================================================================
+  # LAYER 4: ENDPOINT FORENSICS & IR
+  # ===========================================================================
+
+  velociraptor:
+    image: wlambert/velociraptor:latest
+    container_name: velociraptor
+    restart: unless-stopped
+    ports:
+      - "${VELOCIRAPTOR_PORT:-8889}:8889"
+      - "${VELOCIRAPTOR_GUI_PORT:-8001}:8001"
+      - "${VELOCIRAPTOR_FRONTEND_PORT:-8000}:8000"
+    volumes:
+      - velociraptor_data:/velociraptor
+      - ./velociraptor/server.config.yaml:/velociraptor/server.config.yaml:rw
+    networks:
+      siem_net:
+        ipv4_address: 172.25.0.25
+
+  # ===========================================================================
+  # LAYER 6: VISUALIZATION & DASHBOARDS
+  # ===========================================================================
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: grafana
+    restart: unless-stopped
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD}
+      - GF_INSTALL_PLUGINS=${GF_INSTALL_PLUGINS}
+      - GF_AUTH_ANONYMOUS_ENABLED=false
+      - GF_SECURITY_COOKIE_SECURE=true
+      - GF_SECURITY_STRICT_TRANSPORT_SECURITY=true
+      - GF_SECURITY_CONTENT_SECURITY_POLICY=true
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_USERS_DEFAULT_THEME=dark
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    networks:
+      siem_net:
+        ipv4_address: 172.25.0.30
+    depends_on:
+      wazuh.indexer:
+        condition: service_healthy
+
+  # ===========================================================================
+  # LAYER 7: ORCHESTRATION & RESPONSE (SOAR)
+  # ===========================================================================
+
+  shuffle-frontend:
+    image: ghcr.io/shuffle/shuffle-frontend:latest
+    container_name: shuffle-frontend
+    restart: unless-stopped
+    ports:
+      - "3443:443"
+      - "3080:80"
+    environment:
+      - BACKEND_HOSTNAME=shuffle-backend
+    networks:
+      siem_net:
+        ipv4_address: 172.25.0.35
+
+  shuffle-backend:
+    image: ghcr.io/shuffle/shuffle-backend:latest
+    container_name: shuffle-backend
+    restart: unless-stopped
+    environment:
+      - SHUFFLE_APP_HOTLOAD_FOLDER=${SHUFFLE_APP_HOTLOAD_FOLDER}
+      - SHUFFLE_FILE_LOCATION=${SHUFFLE_FILE_LOCATION}
+      - SHUFFLE_ENCRYPTION_KEY=${SHUFFLE_ENCRYPTION_KEY}
+      - SHUFFLE_OPENSEARCH_URL=https://wazuh.indexer:9200
+    volumes:
+      - shuffle_apps:${SHUFFLE_APP_HOTLOAD_FOLDER}
+      - shuffle_files:${SHUFFLE_FILE_LOCATION}
+    networks:
+      siem_net:
+        ipv4_address: 172.25.0.36
+    depends_on:
+      - shuffle-database
+
+  shuffle-database:
+    image: ghcr.io/shuffle/shuffle-database:latest
+    container_name: shuffle-database
+    restart: unless-stopped
+    volumes:
+      - shuffle_db:/var/lib/shuffle
+    networks:
+      siem_net:
+        ipv4_address: 172.25.0.37
+
+  shuffle-orborus:
+    image: ghcr.io/shuffle/shuffle-orborus:latest
+    container_name: shuffle-orborus
+    restart: unless-stopped
+    environment:
+      - SHUFFLE_WORKER_VERSION=latest
+      - BASE_URL=http://shuffle-backend:5001
+      - DOCKER_API_VERSION=1.40
+      - SHUFFLE_BASE_URL=http://shuffle-backend:5001
+      - SHUFFLE_APP_SDK_VERSION=latest
+      - CLEANUP=true
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      siem_net:
+        ipv4_address: 172.25.0.38
+
+  # CoPilot (SOCFortress Unified Management)
+  copilot-backend:
+    image: ghcr.io/socfortress/copilot-backend:latest
+    container_name: copilot-backend
+    restart: unless-stopped
+    environment:
+      - SERVER_HOST=${COPILOT_SERVER_HOST:-localhost}
+    volumes:
+      - copilot_data:/opt/copilot/data
+    networks:
+      siem_net:
+        ipv4_address: 172.25.0.40
+
+  copilot-frontend:
+    image: ghcr.io/socfortress/copilot-frontend:latest
+    container_name: copilot-frontend
+    restart: unless-stopped
+    environment:
+      - SERVER_HOST=${COPILOT_SERVER_HOST:-localhost}
+    ports:
+      - "5000:443"
+    networks:
+      siem_net:
+        ipv4_address: 172.25.0.41
+    depends_on:
+      - copilot-backend
+
+  # ===========================================================================
+  # LAYER 8: INFRASTRUCTURE MONITORING
+  # ===========================================================================
+
+  influxdb:
+    image: influxdb:1.8
+    container_name: influxdb
+    restart: unless-stopped
+    environment:
+      - INFLUXDB_DB=${INFLUXDB_DB}
+      - INFLUXDB_ADMIN_USER=${INFLUXDB_ADMIN_USER}
+      - INFLUXDB_ADMIN_PASSWORD=${INFLUXDB_ADMIN_PASSWORD}
+      - INFLUXDB_HTTP_AUTH_ENABLED=${INFLUXDB_HTTP_AUTH_ENABLED}
+    volumes:
+      - influxdb_data:/var/lib/influxdb
+    networks:
+      siem_net:
+        ipv4_address: 172.25.0.45
+
+  telegraf:
+    image: telegraf:1.32
+    container_name: telegraf
+    restart: unless-stopped
+    volumes:
+      - ./monitoring/telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+    networks:
+      siem_net:
+        ipv4_address: 172.25.0.46
+    depends_on:
+      - influxdb
+
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    container_name: uptime-kuma
+    restart: unless-stopped
+    ports:
+      - "${UPTIME_KUMA_PORT:-3001}:3001"
+    volumes:
+      - uptime_kuma_data:/app/data
+    networks:
+      siem_net:
+        ipv4_address: 172.25.0.47
+
+  # ===========================================================================
+  # LAYER 9: AI ANOMALY DETECTION (Custom Enhancement)
+  # ===========================================================================
+
+  ai-anomaly-detector:
+    build:
+      context: ./ai-anomaly
+      dockerfile: Dockerfile
+    image: citadel/ai-anomaly-detector:1.0.0
+    container_name: ai-anomaly-detector
+    restart: unless-stopped
+    environment:
+      - INDEXER_URL=${INDEXER_URL}
+      - INDEXER_USERNAME=${INDEXER_USERNAME}
+      - INDEXER_PASSWORD=${INDEXER_PASSWORD}
+      - GRAYLOG_API=http://graylog:9000/api
+      - MODEL_TYPE=${AI_ANOMALY_MODEL:-isolation_forest}
+      - ANOMALY_THRESHOLD=${AI_ANOMALY_THRESHOLD:-0.85}
+      - TRAINING_INTERVAL=${AI_ANOMALY_TRAINING_INTERVAL:-3600}
+      - GRAYLOG_GELF_HOST=graylog
+      - GRAYLOG_GELF_PORT=12201
+    volumes:
+      - ai_model_data:/app/models
+      - ./ai-anomaly/rules:/app/rules:ro
+    networks:
+      siem_net:
+        ipv4_address: 172.25.0.50
+    depends_on:
+      wazuh.indexer:
+        condition: service_healthy
+      graylog:
+        condition: service_healthy
+
+  # ===========================================================================
+  # LAYER 10: OT/ICS INGESTION (Custom Enhancement)
+  # ===========================================================================
+
+  suricata:
+    image: jasonish/suricata:latest
+    container_name: suricata
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - SYS_NICE
+    network_mode: host
+    volumes:
+      - suricata_logs:/var/log/suricata
+      - suricata_rules:/var/lib/suricata/rules
+      - ./ot-ics/suricata/suricata.yaml:/etc/suricata/suricata.yaml:ro
+      - ./ot-ics/suricata/ot-rules:/var/lib/suricata/rules/ot-rules:ro
+    command: >
+      suricata -c /etc/suricata/suricata.yaml -i eth0
+
+  ot-log-collector:
+    build:
+      context: ./ot-ics
+      dockerfile: Dockerfile
+    image: citadel/ot-log-collector:1.0.0
+    container_name: ot-log-collector
+    restart: unless-stopped
+    environment:
+      - GRAYLOG_GELF_HOST=graylog
+      - GRAYLOG_GELF_PORT=12201
+      - MODBUS_ENABLED=${OT_MODBUS_ENABLED:-true}
+      - DNP3_ENABLED=${OT_DNP3_ENABLED:-true}
+      - OPCUA_ENABLED=${OT_OPCUA_ENABLED:-true}
+      - SYSLOG_PORT=${OT_SYSLOG_PORT:-1514}
+    ports:
+      - "4840:4840"       # OPC-UA
+      - "20000:20000"     # DNP3
+      - "502:502"         # Modbus TCP
+    volumes:
+      - ./ot-ics/parsers:/app/parsers:ro
+    networks:
+      siem_net:
+        ipv4_address: 172.25.0.55
+    depends_on:
+      graylog:
+        condition: service_healthy
+
+# =============================================================================
+# VOLUMES
+# =============================================================================
+volumes:
+  # Layer 1: Storage
+  wazuh_indexer_data:
+  mongo_data:
+
+  # Layer 2: Ingestion
+  graylog_data:
+
+  # Layer 3: Analysis
+  wazuh_api_config:
+  wazuh_etc:
+  wazuh_logs:
+  wazuh_queue:
+  wazuh_var_multigroups:
+  wazuh_integrations:
+  wazuh_active_response:
+  wazuh_agentless:
+  wazuh_wodles:
+  filebeat_etc:
+  filebeat_var:
+  elastalert_rules:
+
+  # Layer 4: Forensics
+  velociraptor_data:
+
+  # Layer 5: Threat Intel
+  misp_data:
+  misp_config:
+  misp_db:
+
+  # Layer 6: Visualization
+  grafana_data:
+
+  # Layer 7: SOAR
+  shuffle_apps:
+  shuffle_files:
+  shuffle_db:
+  copilot_data:
+
+  # Layer 8: Monitoring
+  influxdb_data:
+  uptime_kuma_data:
+
+  # Layer 9: AI
+  ai_model_data:
+
+  # Layer 10: OT/ICS
+  suricata_logs:
+  suricata_rules:
+
+# =============================================================================
+# NETWORKS
+# =============================================================================
+networks:
+  siem_net:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: ${SIEM_SUBNET:-172.25.0.0/16}
+          gateway: ${SIEM_GATEWAY:-172.25.0.1}

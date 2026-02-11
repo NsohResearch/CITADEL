@@ -1,0 +1,144 @@
+<!--
+  =============================================================================
+  Custom Wazuh Local Rules
+  Includes: OT/ICS alerting, AI anomaly triggers, Zero Trust enforcement
+  =============================================================================
+-->
+<group name="local,syslog,">
+
+  <!-- ===== Zero Trust: Authentication Anomalies ===== -->
+  <rule id="100001" level="10">
+    <if_sid>5710</if_sid>
+    <match>Failed password</match>
+    <description>ZT-AUTHN: SSH brute force attempt detected</description>
+    <group>authentication_failure,zero_trust,</group>
+    <options>alert_by_email</options>
+  </rule>
+
+  <rule id="100002" level="12" frequency="8" timeframe="120">
+    <if_matched_sid>100001</if_matched_sid>
+    <description>ZT-AUTHN: Rapid SSH brute force — 8+ failures in 2 min</description>
+    <group>authentication_failure,zero_trust,active_response,</group>
+  </rule>
+
+  <rule id="100003" level="10">
+    <if_sid>5501</if_sid>
+    <time>6:00pm - 6:00am</time>
+    <description>ZT-AUTHN: Login outside business hours</description>
+    <group>authentication_success,zero_trust,anomaly,</group>
+  </rule>
+
+  <!-- ===== Zero Trust: Privilege Escalation ===== -->
+  <rule id="100010" level="12">
+    <if_sid>5402</if_sid>
+    <match>COMMAND=/bin/bash|COMMAND=/bin/sh</match>
+    <description>ZT-AUTHZ: sudo to shell detected — potential privilege escalation</description>
+    <group>privilege_escalation,zero_trust,</group>
+  </rule>
+
+  <rule id="100011" level="14">
+    <if_sid>5401</if_sid>
+    <user>root</user>
+    <description>ZT-AUTHZ: Direct root login — violates least-privilege</description>
+    <group>privilege_escalation,zero_trust,policy_violation,</group>
+  </rule>
+
+  <!-- ===== File Integrity: Critical Config Changes ===== -->
+  <rule id="100020" level="12">
+    <if_sid>550,553,554</if_sid>
+    <match>/etc/passwd|/etc/shadow|/etc/sudoers</match>
+    <description>FIM: Critical identity file modified</description>
+    <group>syscheck,identity,zero_trust,</group>
+  </rule>
+
+  <rule id="100021" level="10">
+    <if_sid>550,553,554</if_sid>
+    <match>/etc/ssh/sshd_config</match>
+    <description>FIM: SSH configuration modified</description>
+    <group>syscheck,configuration_change,</group>
+  </rule>
+
+  <!-- ===== AI Anomaly Integration ===== -->
+  <rule id="100050" level="10">
+    <decoded_as>json</decoded_as>
+    <field name="ai_anomaly_score">\.9</field>
+    <description>AI-ANOMALY: High anomaly score detected (>0.9)</description>
+    <group>ai_anomaly,zero_trust,</group>
+  </rule>
+
+  <rule id="100051" level="8">
+    <decoded_as>json</decoded_as>
+    <field name="ai_anomaly_type">auth_pattern</field>
+    <description>AI-ANOMALY: Unusual authentication pattern detected</description>
+    <group>ai_anomaly,authentication,</group>
+  </rule>
+
+  <rule id="100052" level="12">
+    <decoded_as>json</decoded_as>
+    <field name="ai_anomaly_type">data_exfil</field>
+    <description>AI-ANOMALY: Potential data exfiltration pattern</description>
+    <group>ai_anomaly,data_loss,</group>
+  </rule>
+
+</group>
+
+<!-- ===== OT/ICS Specific Rules ===== -->
+<group name="ot_ics,">
+
+  <rule id="100100" level="10">
+    <decoded_as>modbus</decoded_as>
+    <field name="modbus.function_code">^(5|6|15|16)$</field>
+    <description>OT-ICS: Modbus write command detected</description>
+    <group>ot_ics,modbus,write_operation,</group>
+  </rule>
+
+  <rule id="100101" level="14">
+    <decoded_as>modbus</decoded_as>
+    <field name="modbus.function_code">^(8|17)$</field>
+    <description>OT-ICS: Modbus diagnostic/restart command — potential attack</description>
+    <group>ot_ics,modbus,critical_command,</group>
+  </rule>
+
+  <rule id="100102" level="12" frequency="20" timeframe="60">
+    <if_matched_sid>100100</if_matched_sid>
+    <description>OT-ICS: Rapid Modbus write commands — 20+ in 60s</description>
+    <group>ot_ics,modbus,flooding,</group>
+  </rule>
+
+  <rule id="100110" level="10">
+    <decoded_as>dnp3</decoded_as>
+    <field name="dnp3.function_code">^(3|4|13)$</field>
+    <description>OT-ICS: DNP3 write/operate command detected</description>
+    <group>ot_ics,dnp3,write_operation,</group>
+  </rule>
+
+  <rule id="100111" level="14">
+    <decoded_as>dnp3</decoded_as>
+    <field name="dnp3.function_code">^(13|14|15|16|18|20)$</field>
+    <description>OT-ICS: DNP3 cold/warm restart or file transfer</description>
+    <group>ot_ics,dnp3,critical_command,</group>
+  </rule>
+
+  <rule id="100120" level="10">
+    <decoded_as>opcua</decoded_as>
+    <field name="opcua.service">Write</field>
+    <description>OT-ICS: OPC-UA write service invoked</description>
+    <group>ot_ics,opcua,write_operation,</group>
+  </rule>
+
+  <rule id="100121" level="14">
+    <decoded_as>opcua</decoded_as>
+    <field name="opcua.status_code">^Bad</field>
+    <description>OT-ICS: OPC-UA error status — potential tampering</description>
+    <group>ot_ics,opcua,error,</group>
+  </rule>
+
+  <!-- OT Network Anomaly -->
+  <rule id="100130" level="12">
+    <if_group>ot_ics</if_group>
+    <time>12:00am - 5:00am</time>
+    <description>OT-ICS: Industrial protocol activity during maintenance window</description>
+    <group>ot_ics,anomaly,off_hours,</group>
+  </rule>
+
+</group>

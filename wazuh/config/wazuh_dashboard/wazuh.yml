@@ -1,0 +1,7 @@
+hosts:
+  - manager:
+      url: https://wazuh.manager
+      port: 55000
+      username: wazuh-wui
+      password: MyS3cr37Pa55w0rd!
+      run_as: false
