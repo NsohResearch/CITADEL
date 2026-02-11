@@ -29,6 +29,8 @@ The stack deploys as a single `docker-compose.yml` with 20+ integrated services 
 ---
 
 ## Component Map
+
+| # | Component | Version / Type | Description |
 |-----|---------------------|-----------------|-------------|
 | 1 | Wazuh-Indexer | Wazuh-Indexer 4.9.2 | mTLS, hardened OpenSearch |
 | 2 | Graylog | Graylog 6.1 | OT/ICS pipeline rules |
